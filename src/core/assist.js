@@ -99,9 +99,6 @@ export function saveSettings(id, s) {
   return v;
 }
 
-/** Forget cached settings (tests, or after profiles change outside this module). */
-export function resetAssistCache() { cache = new Map(); version++; }
-
 /**
  * The screen-wide settings for what is on screen now: the profile's when one is playing, else the device
  * default joined with every joined profile (the most help anyone asked for).
@@ -137,7 +134,6 @@ export function gameSpeed(game) {
 export const CALM_HZ = 1.25; // the slow pulse (on/off cycles per second) that replaces fast blinking
 let calmNow = false;
 export function setCalm(on) { calmNow = !!on; }
-export function calmOn() { return calmNow; }
 
 /** 0 with "Reduce flashing and shake" on, else 1: multiply a camera shake offset by it. */
 export function shakeScale() { return calmNow ? 0 : 1; }
@@ -331,11 +327,4 @@ export function markSkipped(progress, game, part) {
   const all = (progress.skipped ||= {});
   const list = (all[game] ||= []);
   if (!list.includes(part)) list.push(part);
-}
-export function isSkipped(progress, game, part) {
-  return !!progress?.skipped?.[game]?.includes(part);
-}
-export function clearSkipped(progress, game, part) {
-  const list = progress?.skipped?.[game];
-  if (list) progress.skipped[game] = list.filter((x) => x !== part);
 }

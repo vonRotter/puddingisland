@@ -43,10 +43,6 @@ export class UI {
     if (this.top.innerHTML !== html) this.top.innerHTML = html;
   }
 
-  setCorner(html) {
-    if (this.corner.innerHTML !== html) this.corner.innerHTML = html;
-  }
-
   toast(text, ms = 1600) {
     const el = document.createElement('div');
     el.className = 'toast';

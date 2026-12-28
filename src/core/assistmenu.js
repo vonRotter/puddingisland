@@ -14,7 +14,7 @@ import './tutorial.js'; // (its strings: the Tutorials and tips row)
 
 addStrings({
   en: {
-    'mode.assist': 'Help me play', 'mode.assist.sub': 'Speed, timing, aim help, text, buttons…',
+    'mode.assist': 'Help me play', 
     'assist.title': 'Help me play', 'assist.for': 'Settings for', 'assist.everyone': 'Everyone (guests)',
     'assist.hint': 'Stick up/down: choose · left/right or [OK]: change · [BACK]: done',
     'assist.speed': 'Game speed', 'assist.speed.d': 'Slows the game down. Menus, music and voices stay the same.',
@@ -50,7 +50,7 @@ addStrings({
     'assist.skipped': 'skipped',
   },
   no: {
-    'mode.assist': 'Hjelp meg å spille', 'mode.assist.sub': 'Fart, timing, siktehjelp, tekst, knapper…',
+    'mode.assist': 'Hjelp meg å spille', 
     'assist.title': 'Hjelp meg å spille', 'assist.for': 'Innstillinger for', 'assist.everyone': 'Alle (gjester)',
     'assist.hint': 'Pinne opp/ned: velg · venstre/høyre eller [OK]: endre · [BACK]: ferdig',
     'assist.speed': 'Spillfart', 'assist.speed.d': 'Gjør spillet saktere. Menyer, musikk og stemmer er som før.',

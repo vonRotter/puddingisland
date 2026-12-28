@@ -17,7 +17,7 @@ export const SONGS = {
   arcade: { bpm: 120, root: 62, chords: [0, 7, 5, 9], seed: 88, lead: 'square' }, // the Game Hall's classic games
 };
 
-// Calm island tracks (the solo island, src/scenes/solo/soundscape.js picks one): one per time of day, and a
+// Calm island tracks (the island's): one per time of day, and a
 // winter version of each (slower, higher, with soft bells). calm: no hi-hats, half-note bass, sparse melody.
 const ISLAND_TRACKS = {
   morning: { bpm: 84, root: 62, chords: [0, 5, 7, 5], seed: 101, lead: 'triangle' },
@@ -155,7 +155,7 @@ export class AudioEngine {
       case 'join': [0, 4, 7].forEach((n, i) => this.tone(NOTE(67 + n), 0.12, { type: 'triangle', vol: 0.14, delay: i * 0.05 })); break;
       case 'leave': [7, 4, 0].forEach((n, i) => this.tone(NOTE(67 + n), 0.12, { type: 'triangle', vol: 0.12, delay: i * 0.05 })); break;
       case 'select': this.tone(NOTE(79), 0.08, { type: 'triangle', vol: 0.12 }); break;
-      // emotes (core/emotes.js): soft and short, so a few players at once stay friendly
+      // emotes: soft and short, so a few players at once stay friendly
       case 'emoteHeart': [0, 4, 9].forEach((n, i) => this.tone(NOTE(79 + n), 0.22, { type: 'sine', vol: 0.1, delay: i * 0.09, attack: 0.02 })); break;
       case 'emoteWave': this.tone(NOTE(76) * r, 0.1, { type: 'triangle', vol: 0.11, slide: 1.25 }); this.tone(NOTE(81) * r, 0.16, { type: 'triangle', vol: 0.1, delay: 0.12, slide: 0.9 }); break;
       case 'emoteDance': [0, 7, 4, 12, 7].forEach((n, i) => this.tone(NOTE(72 + n), 0.09, { type: 'square', vol: 0.045, delay: i * 0.11 })); break;
@@ -217,10 +217,6 @@ export class AudioEngine {
     if (!this.timer) this.timer = setInterval(() => this.schedule(), 40);
   }
 
-  stopMusic() {
-    this.song = null;
-  }
-
   /**
    * Ambience: levels { waves, wind, rain, snow, cafe, under, birds, crickets } from 0 to 1 (missing: 0), times
    * opts.level (the island's ambience setting). Call it a few times a second; layers glide to their level.
@@ -273,17 +269,6 @@ export class AudioEngine {
     }
     if (L.cafe > 0.05 && due('clink', 5 / L.cafe)) this.tone(1900 + Math.random() * 900, 0.12, { type: 'sine', vol: 0.025 * L.cafe, slide: 1.02, bus });
     if (L.under > 0.05 && due('bubble', 1.6 / L.under)) this.tone(300 + Math.random() * 300, 0.18, { type: 'sine', vol: 0.05 * L.under, slide: 2.4, bus });
-  }
-
-  /** No ambience (leaving the island or the dive). */
-  stopAmbience() {
-    this.setAmbience({});
-    if (!this.amb) return;
-    const A = this.amb;
-    this.amb = null;
-    const t0 = this.ctx.currentTime;
-    A.bus.gain.setTargetAtTime(0.0001, t0, 0.3);
-    setTimeout(() => { for (const l of Object.values(A.layers)) { try { l.src.stop(); } catch { /* stopped */ } } A.bus.disconnect(); }, 2000);
   }
 
   schedule() {

@@ -1,6 +1,6 @@
 // Tutorials and first-time teaching ("onboarding"), and skipping them.
 //
-// The rule from the onboarding audit (ONBOARDING.md): one action at a time, a short moment to try it, then
+// The rule: one action at a time, a short moment to try it, then
 // the next. StepTeacher below does that for a game's controls: each player sees one prompt ("[B]: throw a
 // rope"), it moves on when they do it (a short "Nice!" first), and the next one comes. Prompts follow the
 // player's device and remapping through the button tokens ([A], [B], [C], ...), and are read aloud (help).

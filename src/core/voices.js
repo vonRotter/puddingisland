@@ -88,8 +88,6 @@ export function speakerInfo(id) {
   return { id, type: o.type, pitch: o.pitch || 0, rate: o.rate || 0, seed: o.seed || id, known: true };
 }
 
-export const speakerType = (id) => speakerInfo(id).type;
-
 /** Small deterministic number in -1..1 from a string (per-character pitch/rate offsets). */
 export function hashUnit(s, salt = 0) {
   let h = 2166136261 ^ salt;

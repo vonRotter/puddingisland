@@ -30,12 +30,6 @@ export class BaseScene {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Visible half-width/height of the plane at the given camera distance. */
-  viewHalfSize(dist) {
-    const h = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * dist;
-    return { w: h * this.camera.aspect, h };
-  }
-
   /** Camera distance needed to fit a w x h rectangle facing the camera. */
   fitDistance(w, h) {
     const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));

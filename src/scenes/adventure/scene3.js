@@ -33,8 +33,6 @@ const GRAN_CSS = '#9b7fe0', WOB_CSS = '#ff5d84', CLAW_CSS = '#f0563a', GIG_CSS =
 const GIG_X = 0, GIG_SIDE = -2.15; // Gigglebeard: in the way, and out of it
 const MINE = ['gull', 'adv.dock.gull.mine'];
 
-export const isS3 = (s) => (s.save.scene || 1) >= 3;
-
 // The Big Pudding's boasts: each comeback is learned from somebody (learn() below).
 Object.assign(BOASTS, {
   sneeze: { boast: 'adv.duel.b.sneeze', comeback: 'adv.duel.c.sneeze' },

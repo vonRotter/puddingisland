@@ -8,7 +8,6 @@ import { addStrings } from '../../core/i18n.js';
 addStrings({
   en: {
     'game.adventure': 'Pudding Island',
-    'adventure.intro': 'A point-and-click pirate adventure. Point with the stick or the mouse.',
     'adv.title': 'The Secret of Pudding Island',
     'adv.scene1': 'Scene 1: The Dock',
     'adv.continue': 'Continue',
@@ -224,7 +223,6 @@ addStrings({
   },
   no: {
     'game.adventure': 'Puddingøya',
-    'adventure.intro': 'Et pek-og-klikk-pirateventyr. Pek med pinnen eller musa.',
     'adv.title': 'Puddingøyas hemmelighet',
     'adv.scene1': 'Scene 1: Brygga',
     'adv.continue': 'Fortsett',

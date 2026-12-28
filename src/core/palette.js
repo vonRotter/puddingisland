@@ -12,10 +12,10 @@ export const PLAYER_COLORS = [
 
 // Symbols for players and teams ("colour is never the only cue", accessibility audit): each player colour
 // has its own shape, shown next to the colour in the HUD, scores, name tags and pickers. Teams (Sun / Sea,
-// core/teams.js TEAM_CSS) have their own two. symbolOf() finds one from a player, a colour index or a css colour.
+// TEAM_CSS_SYM) have their own two. symbolOf() finds one from a player, a colour index or a css colour.
 export const PLAYER_SYMBOLS = ['●', '▲', '■', '◆', '★', '✚'];
 export const TEAM_SYMBOLS = ['☀\uFE0E', '≈'];
-const TEAM_CSS_SYM = { '#e0a100': 0, '#1aa7d8': 1 }; // = teams.js TEAM_CSS
+const TEAM_CSS_SYM = { '#e0a100': 0, '#1aa7d8': 1 };
 
 /** The symbol for a player ({ colorIndex } or { css }), a colour index, or a css colour ('' if none). */
 export function symbolOf(x) {
