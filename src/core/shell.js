@@ -148,14 +148,15 @@ export class Shell {
 
   // ---------- one player, whichever device they hold ----------
 
-  /** Playing with something else now (a pad picked up, the arrow keys): it takes over at the first press. */
+  /** Playing with something else now (a pad picked up, the arrow keys): it takes over at the first press or push. */
   takeOver() {
     const p = this.roster.players[0];
     if (!p) return;
     const now = this.input.get(p.deviceId);
-    if (now?.a || now?.b || now?.c) return;
+    if (now && (now.a || now.b || now.c || Math.abs(now.x) + Math.abs(now.y) > 0.3)) return;
     for (const d of this.input.devices.values()) {
-      if (d.id === p.deviceId || !(d.aPressed || d.bPressed || d.cPressed)) continue;
+      const push = (d.id === 'kb0' || d.id === 'kb1' || d.type !== 'keyboard') && (d.stepX || d.stepY); // (other letters may be a game's own keys)
+      if (d.id === p.deviceId || !(d.aPressed || d.bPressed || d.cPressed || push)) continue;
       p.deviceId = d.id;
       this.current?.onDevice?.();
       return;

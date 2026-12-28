@@ -67,6 +67,19 @@ await test('a pad picked up takes over at its first press; its B closes the paus
   assert(await page.evaluate(() => window.game.roster.players[0].deviceId) === 'kb0', 'the keyboard does not take over again');
 });
 
+await test('the arrow keys and a pad\'s stick move the pause menu from the first push, without a button first', async () => {
+  const on = () => page.evaluate(() => [window.game.pause?.index, window.game.roster.players[0].deviceId].join());
+  await pause(page);
+  await press(page, 'ArrowDown');
+  assert(await on() === '1,kb1', await on());
+  await press(page, 'KeyS');
+  assert(await on() === '2,kb0', await on());
+  for (const y of [1, 0]) { await page.evaluate((y) => { window.pad.axes[1] = y; }, y); await sim(page, 1 / 30); }
+  assert(await on() === '3,gp0', await on());
+  await press(page, 'Escape');
+  await press(page, 'KeyE');
+});
+
 await test('"Back to Couch" leads back to where the child came from, with the play time written down', async () => {
   await pause(page);
   await Promise.all([page.waitForURL(/home\.html#solo$/, { timeout: 30000 }), pick(page, 'home').catch(() => {})]); // (the page may be gone before the key is let go)
