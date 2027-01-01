@@ -1,20 +1,19 @@
 # Pudding Island: how it plays
 
-Written while the game was part of Couch, and moved here with it. File names may be from before the move.
+A comic point-and-click story in five chapters and nine places. docs/STORY.md has the story, the people, and the puzzles.
 
-**The Secret of Pudding Island** (solo island; a Monkey Island-style point-and-click adventure in
-three scenes). Pip, a small bean with a wooden spoon and a lot of confidence, wants to be a pirate.
-Scene 1, The Dock: a seagull for a hat and pet, and Tickle Fencing against Harbor Master Grumbleton.
-Scene 2, All Hands on Deck: raise the half-sunk ship, find a sail and recruit a crew, in any order;
-lose to Granny Grumbleton, learn her comebacks from her giggly pupil, then beat her.
-Scene 3, The Back: a ship that only sails sideways goes round, so it lands on the back of the same island,
-and something in there rumbles. A captain who cannot stop laughing sits in front of the way in, Granny's scarf
-hangs over the edge, and behind a door that says KNOCK the secret finally comes out. The last Tickle Fencing
-duel can be lost: its four comebacks are things people on the beach tell you, or that you can see for yourself.
-Finishing the whole story sends a small Big Pudding to the trophy shelf. Move the pointer
-with the stick (or the mouse): A does the obvious thing (talk, take, use, walk), B looks, and C opens
-the inventory to use an item on something. Dialog choices, speech bubbles read aloud, progress saved
-per profile; the title card offers Continue or New game. Rooms, characters, items and dialog are data
-in `scenes/adventure/` (`scene2.js`, `scene3.js`), so more islands can be added without changing the engine.
-`tests/games/pudding.test.mjs` plays the whole story from the dock to The End (player in `puddingbot.mjs`), and
-tries every verb and item on everything in scene 3.
+- **Pointing.** The stick or the mouse moves the pointer. A does the obvious thing (talk, take, use, walk), B looks, and C opens
+  the bag: pick something, then use it on anything in sight, or on something else in the bag.
+- **The screenplay** is written as plain text, English and Norwegian on the same line (`story1..5.js`); `script.js` explains the
+  format and reads it. What happens on stage is code, one `*command` for each (`room1..5.js`). A new line needs no code.
+- **Everything answers.** Every thing has an answer to every verb and to everything in the bag. `tests/things.test.mjs` tries
+  them all, at three points in each chapter.
+- **Nothing is hidden.** `tests/story.test.mjs` looks at everything, asks everybody everything, and may only use what that
+  finds. If a puzzle needs something that cannot be found that way, the test stops.
+- **The contest** (`contest.js`): a face, a noise, and a thing for the head. Each try tells how many of the three hit home, and
+  the tries are written down. Losing costs nothing and teaches something. The last one is a show for an island.
+- **Help.** The rulebook in the bag gives the rule that fits the next puzzle, and a clearer one on the second look. With
+  "Help me play" on, a puzzle can be solved for the player; then the story is finished, but not won.
+- **Saving** is automatic. Saves from the old three-scene story start over.
+- **The look** (`look.js`): things are made of cake, glaze, clay, wool, and jelly, drawn with small procedural bumps, and the
+  ground of every place breathes in and out every six seconds. That is a clue.

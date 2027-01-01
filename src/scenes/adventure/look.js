@@ -116,7 +116,7 @@ export function flan(r0, r1, h, { flutes = 12, depth = 0.045, soft = 0.16 } = {}
       return v === 1 ? [0, h + 0.01] : [(r1 - soft * r1) * (1 - k * 0.999) + soft * r1 * c, h - soft * r1 * 0.6 * (1 - s)]; }
     const k = v / 0.86, y = k * (h - soft * r1 * 0.6);
     return [(r0 + (r1 - r0) * Math.pow(k, 0.85)) * (1 + depth * Math.cos(a * flutes) * (1 - Math.pow(k, 8))), y];
-  }, 22, flutes * 8);
+  }, 18, flutes * 6);
 }
 
 const wob = (a, seed) => Math.sin(a * 3 + seed) * 0.35 + Math.sin(a * 5 + seed * 2.3) * 0.3 + Math.sin(a * 8 + seed * 4.1) * 0.35;
@@ -128,10 +128,10 @@ export function glaze(r, { thick = 0.08, drip = 0.5, seed = 1, slope = 0 } = {})
     if (v < 0.6) { const k = (v - 0.08) / 0.52; return [r + thick * (0.9 - 0.25 * k) + slope * L * (1 - k) + thick * 0.5 * Math.exp(-k * 7) * (L / drip), -L * (1 - k)]; }
     const k = (v - 0.6) / 0.4, c = Math.cos(k * Math.PI / 2);
     return v === 1 ? [0, thick * 1.1] : [(r + thick * 0.65) * (k < 0.35 ? 1 - 0.35 * k * k : (1 - 0.35 * 0.1225) * (1 - (k - 0.35) / 0.65)), thick * (1.1 - c * 1.1)];
-  }, 26, 84);
+  }, 20, 64);
 }
 /** Whipped cream from a bag: a twisted star that ends in a point. */
-export const cream = (r, h, { points = 7, twist = 2.4 } = {}) => turned((v, a) => [r * Math.sin(Math.min(1, v * 3.2 + 0.25) * Math.PI / 2) * Math.pow(1 - v, 0.75) * (1 + 0.14 * Math.cos(points * (a + v * twist))) * (1 + 0.12 * Math.sin(v * 15)), v * h], 26, points * 8);
+export const cream = (r, h, { points = 7, twist = 2.4 } = {}) => turned((v, a) => [r * Math.sin(Math.min(1, v * 3.2 + 0.25) * Math.PI / 2) * Math.pow(1 - v, 0.75) * (1 + 0.14 * Math.cos(points * (a + v * twist))) * (1 + 0.12 * Math.sin(v * 15)), v * h], 18, points * 6);
 
 /** A rope or a stick of sweets along points [[x,y,z], ...]. */
 export const rope = (pts, r = 0.05, seg = 40) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, 10);

@@ -59,7 +59,7 @@ function buildSquare(s, group) {
   // the ground: sugar, with biscuits for cobbles
   add(mesh(new THREE.PlaneGeometry(70, 40).rotateX(-Math.PI / 2), crumb(0xd9a468, { scale: 2, bump: 0.25 }), 0, -0.01, -12, { cast: false }));
   const cob = []; for (let z = 0; z < 9; z++) for (let x = 0; x < 34; x++) cob.push([-13.4 + x * 0.8 + (z % 2) * 0.4 + (R() - 0.5) * 0.1, 2.6 - z * 0.72 + (R() - 0.5) * 0.1]);
-  add(many(turned((v, a) => [0.37 * (v < 0.5 ? 1 : 1 - (v - 0.5) * 2) * (1 + 0.025 * Math.cos(a * 16)), Math.min(1, v * 2.2) * 0.06], 8, 64), crumb(0xffffff, { scale: 8, bump: 0.3 }), cob.length, (i) => ({ p: [cob[i][0], -0.035 + R() * 0.02, cob[i][1]], r: [0, R() * 6, 0], c: [0xd99f5c, 0xe6b374, 0xcf9350, 0xedc389][Math.floor(R() * 4)], s: 0.96 + R() * 0.1 })));
+  add(many(turned((v, a) => [0.37 * (v < 0.5 ? 1 : 1 - (v - 0.5) * 2) * (1 + 0.025 * Math.cos(a * 16)), Math.min(1, v * 2.2) * 0.06], 4, 32), crumb(0xffffff, { scale: 8, bump: 0.3 }), cob.length, (i) => ({ p: [cob[i][0], -0.035 + R() * 0.02, cob[i][1]], r: [0, R() * 6, 0], c: [0xd99f5c, 0xe6b374, 0xcf9350, 0xedc389][Math.floor(R() * 4)], s: 0.96 + R() * 0.1 })));
   // houses all around
   const near = [[-8.3, -4.6, 1.35, 2.7, 0xa9dfc8, 1], [-5.3, -6.2, 1.3, 3.2, 0xffd98a, 2], [-2.3, -7.4, 1.35, 2.6, 0xf7a6c8, 4], [5.4, -7.6, 1.3, 3.4, 0xa8cdf2, 5], [11.3, -4.4, 1.5, 3.1, 0xffc09a, 3], [-11.6, -3.8, 1.5, 3.4, 0xff9fb0, 6]];
   for (const [x, z, r, h, c, seed] of near) { add(at(house({ r, h, c, seed, top: [0x8a4526, 0xc9772e, 0xfff3df, 0x9b2f4f][seed % 4], lights: seed === 2 }), x, 0, z, -x * 0.03)); add(contact(r * 1.5, x, z + 0.2)); }

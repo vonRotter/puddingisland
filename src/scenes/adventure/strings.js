@@ -30,7 +30,7 @@ story(`
 = adv.v.go | Go to {x} | Gå til {x}
 = adv.v.useOn | Use {i} on {x} | Bruk {i} på {x}
 = adv.v.useOnNothing | Use {i} on ... | Bruk {i} på ...
-= adv.v.walk | Walk to | Gå hit
+= adv.v.walk | Walk here | Gå hit
 = adv.v.pick | Use {i} | Bruk {i}
 = adv.h.look | look | se
 = adv.h.talk | talk | snakk

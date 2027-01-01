@@ -98,7 +98,7 @@ export const top = {
 const tooth = (w = 0.82, h = 1.0, d = 0.72, c = 0xfff6e6) => mesh(box(w, h, d, 0.26), sugar(c, { rough: 0.14, bump: 0.05, mottle: 0.1, glow: 0.4 }));
 function buildMine(s, group) {
   const P = {}, R = rand(4), add = (...o) => { group.add(...o); return o[0]; };
-  const gum = jelly(0xe0616f, { rough: 0.35, bump: 0.14, scale: 2.2, mottle: 0.16, glow: 0.4, wob: 0.2 }), dark = jelly(0xb23d55, { rough: 0.5, bump: 0.2, scale: 1.8, mottle: 0.2, glow: 0.3, wob: 0.1 });
+  const gum = jelly(0xe0616f, { rough: 0.35, bump: 0.14, scale: 2.2, mottle: 0.16, glow: 0.4, wob: 0.2 });
   // the carpet: a tongue
   const fl = new THREE.PlaneGeometry(26, 12, 110, 50).rotateX(-Math.PI / 2), p = fl.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 2; p.setZ(i, z); p.setY(i, -Math.exp(-((x / 0.3) ** 2)) * 0.07 * (z < 0.5 ? 1 : 0.5) - Math.max(0, Math.abs(x) - 6.3) * 0.6 - (z > 2 ? (z - 2) * 0.35 : 0) + (z < -3 ? (-3 - z) * 0.16 : 0)); } fl.computeVertexNormals();
   add(mesh(fl, jelly(0xe8707c, { rough: 0.4, bump: 0.7, scale: 7, mottle: 0.15, glow: 0.35, wob: 0.15 }), 0, 0, 0, { cast: false }));

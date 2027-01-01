@@ -1,9 +1,9 @@
-import { THREE, U, clay, sugar, jelly, crumb, lit, mesh, box, ball, pole, rope, glaze, turned, sea, mist, contact, many, rand } from './look.js';
+import { THREE, U, clay, sugar, jelly, crumb, lit, mesh, box, ball, pole, rope, glaze, turned, sea, contact, many, rand } from './look.js';
 import { G, at, words, relabel, candyPole, plank, crate, house, flossTree, bunting, parcel, postPen, letter } from './props.js';
 import { Face, Puppet, makeMayor, makeGull, makeGranny, makeGrum, makeClawdia, makeDigby, makeStan, makeWobbles } from './puppet.js';
 import { doing, runBlock } from './script.js';
 import { contest } from './contest.js';
-import { lighthouse, walkPuppet } from './room1.js';
+import { lighthouse } from './room1.js';
 import { puzzles } from './skip.js';
 import { t } from '../../core/i18n.js';
 
@@ -79,7 +79,7 @@ function buildBeach(s, group) {
   // the boat with shoes
   P.boat = at(G(mesh(new THREE.SphereGeometry(1, 40, 16, 0, 7, 0, Math.PI / 2), clay(0xe86a7c, { rough: 0.45, bump: 0.15 }), 0, 0.12, 0, { s: [1.3, 1.0, 0.8] }), mesh(new THREE.TorusGeometry(1, 0.05, 10, 50), crumb(0xfff3df), 0, 0.13, 0, { rx: Math.PI / 2, s: [1.3, 0.8, 1] }), mesh(rope([[-1.3, 0.2, 0], [-0.9, 0.86, 0], [0, 1.15, 0], [0.9, 0.86, 0], [1.3, 0.2, 0]], 0.045), crumb(0xb97a42))), -3.1, 0, -0.9); P.shoes = [-0.2, 0.2].map((x) => mesh(ball(0.1, 16, 12), sugar(0x2b2340), x, 0.06, 0.86, { s: [1, 0.7, 1.5] })); P.boat.add(...P.shoes); add(P.boat); if (whole) { P.boat.position.set(-4.55, 0.62, -2.1); P.boat.rotation.set(-0.2, 0.3, 1.9); P.shoes.forEach((o) => { o.visible = false; }); }
   // the ship
-  P.ship = at(ship(), -8.0, 0.2, -2.1, 0.25); add(P.ship); add(contact([1.9, 1], -8, -2)); P.mast = G(at(candyPole(4.6, 0.085, 0xfff3df, 0xd98a4a), 0, 0, 0), mesh(ball(0.13), sugar(0xffcf52, { metal: 0.5 }), 0, 4.65, 0)); P.nib = at(postPen(), 0, -0.55, 0, 0, 1.3); P.nib.visible = false; P.mast.add(P.nib); P.mast.position.set(-7.85, 0.95, -2.1); add(P.mast); P.mast.visible = !s.flag('signed');
+  P.ship = at(ship(), -8.0, 0.2, -2.1, 0.25); add(P.ship); add(contact([1.9, 1], -8, -2)); P.mast = G(at(candyPole(4.6, 0.085, 0xfff3df, 0xd98a4a), 0, 0, 0), mesh(ball(0.13), sugar(0xffcf52, { metal: 0.5 }), 0, 4.65, 0)); P.nib = at(postPen(), 0, -0.55, 0, 0, 1.3); P.nib.visible = false; P.mast.add(P.nib); P.mast.position.set(-7.85, 0.95, -2.1); add(P.mast); P.nib.visible = !!s.flag('signed');
   P.sail = makeSail(); P.sail.scale.setScalar(0.34); P.sail.position.set(-7.75, 4.1, -2.0); add(P.sail); if (s.flag('signed')) P.sail.write(99);
   P.on = { who: null, wears: null }; P.hats = {};
   P.open = at(G(at(parcel(), 0, 0, 0)), 0.55, 0.47, -0.7, 0, 1.0); P.open.visible = false; add(P.open);

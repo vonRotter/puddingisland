@@ -89,17 +89,23 @@ Ends with: a very large voice in the dark. "...Five more minutes."
 
 ## Chapter 4: The Weather and the Marble (the top, the mine)
 
-Goal: wake an island. The mayor has locked the parcel away as an undeclared noise.
+Goal: wake an island. The mayor forbids it, and then goes home, because he would rather not see it.
+Smell, light, and a sore tooth: three things that wake a child. In any order.
 - The top: two hills with grass along the edge that flutter, and a weather station on a hole that breathes.
-- The mine: Digby is digging marble, and the island has had toothache since Tuesday.
-- Smell, light, and a sore tooth: three things that wake a child. In any order.
+- *Light.* The lighthouse wears a nightcap. Tell Mine that it is the lighthouse's very own.
+- *Smell.* Clawdia sits on the nose until the windsock stands still: wax goes stiff in cold air. Then a pudding that has been
+  warmed over a candle, held where it can be smelt.
+- *The tooth.* The mine: Digby is digging marble, and the island has had toothache since Tuesday. He leaves for a knock at the
+  door. Granny's scarf is the longest thread on the island.
 Ends with: the Great Sneeze. Everybody lands on the beach behind the island, in front of a face.
 
 ## Chapter 5: Sign Here (the face, and out to sea)
 
 Goal: a signature.
-- Flan is awake, enormous, and not getting up. The last contest: it cannot see anything as small as a face, so Pip needs the
-  whole town. Everybody brings what they have been keeping quiet.
-- The island laughs. It signs. The parcel is opened. Note from Mum: *Have a nice day at school, Puddikins.*
-- "...What time is it?" It is 412 years later than that.
-Ends with: the whole town on the first day back at school. Then the next parcel. To: the Moon. Signature required.
+- The mayor landed first, and in two halves. Wobbles has caramel to spare.
+- Flan is awake, enormous, and wants five more minutes. The last contest is a show: it cannot see anything as small as a
+  face, so Pip needs the whole town. Who goes on, what they do, and what they wear. Everybody brings what they have been
+  keeping quiet.
+- The island laughs. A signature needs a pen that fits the hand: the mast of Grumbleton's boat, and the sail to write on.
+- The parcel is opened. It is lunch. Note from Mum: *Have a nice day at school, Puddikins.* It is 412 years later than that.
+Ends with: the whole town on the first day back at school. Mine says a new word. Then the next parcel. To: the Moon. Signature required.

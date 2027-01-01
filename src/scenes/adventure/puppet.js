@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clay, sugar, jelly, mesh, box, ball, pill, pole, cream, flan, glaze, turned, rope, contact, rand, sprinkles, sign } from './look.js';
+import { clay, sugar, jelly, mesh, box, ball, pill, pole, cream, flan, glaze, turned, rope, contact, rand } from './look.js';
 
 // The people: a Face (eyes with lids, brows, and a painted mouth) on a body that breathes, hops, and turns.
 //   p.mood('shock')   the face from now on        p.say(true)   the mouth moves

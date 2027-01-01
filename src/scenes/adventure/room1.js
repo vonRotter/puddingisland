@@ -1,4 +1,4 @@
-import { THREE, U, BREATH, clay, sugar, jelly, crumb, lit, mesh, box, ball, pole, rope, flan, glaze, cream, turned, sky, sea, mist, contact, many, rand } from './look.js';
+import { THREE, U, clay, sugar, jelly, crumb, lit, mesh, box, ball, pole, rope, turned, sea, mist, contact, rand } from './look.js';
 import { G, at, words, relabel, candyPole, plank, crate, lamp, house, flossTree, knit, bucket, starfish, thimble, barnacle, form9, woodenSpoon } from './props.js';
 import { makeGrum, makeGull, makeSock, putSocks } from './puppet.js';
 import { doing, runBlock } from './script.js';
@@ -70,7 +70,7 @@ function build(s, group) {
   // the boat
   P.boat = add(at(boat(), -11, -0.75, 1.3, 0.25)); add(mesh(rope([[-9.9, -0.1, 1.5], [-9.6, -0.2, 1.7], [-9.2, 0.2, 1.9], [-9, 0.3, 2.1]], 0.03), crumb(0xc99660)));
   // cod, poster, foghorn
-  const c = add(at(crate(1.15, 0.75, 0.85), -7.1, 0, -1.25, 0.06)); add(at(crate(1, 0.7, 0.8, 0xe3aa66), -8.3, 0, -1.5, -0.1), at(crate(0.8, 0.6, 0.7), -8.2, 0.7, -1.5, 0.12));
+  add(at(crate(1.15, 0.75, 0.85), -7.1, 0, -1.25, 0.06)); add(at(crate(1, 0.7, 0.8, 0xe3aa66), -8.3, 0, -1.5, -0.1), at(crate(0.8, 0.6, 0.7), -8.2, 0.7, -1.5, 0.12));
   P.cod = add(at(cod(), -7.05, 1.02, -1.12, 0.12)); add(at(words(1.1, 0.5, ['sign.cod1', { key: 'sign.cod2', size: 0.085 }, { key: 'sign.cod3', size: 0.065 }], { size: 0.16 }), -7.1, 0.36, -0.78, 0.06));
   add(at(G(mesh(box(1.5, 2.4, 0.14, 0.05), crumb(0xd99a5a), 0, 1.2, 0), mesh(box(1.7, 0.16, 0.3, 0.05), sugar(0x7a3d22), 0, 2.45, 0.02)), -5.4, 0, -2.0), at(words(0.95, 1.2, [{ key: 'sign.poster1', size: 0.2, color: '#d9416a' }, { key: 'sign.poster2', size: 0.1 }], { bg: '#fff3df', thick: 0.03 }), -5.4, 1.45, -1.9, 0));
   const cone = add(at(G(mesh(ball(0.14), sugar(0xff6b8a), 0, 0, 0), mesh(new THREE.ConeGeometry(0.16, 0.42, 20), crumb(0xe0a860), 0, -0.24, 0, { rx: Math.PI })), -5.4, 1.2, -1.84, 0)); cone.rotation.z = 0.2; cone.scale.setScalar(0.8);
