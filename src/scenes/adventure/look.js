@@ -33,7 +33,7 @@ export function clay(color, o = {}) {
   if (m) return m;
   const { rough = 0.62, metal = 0, bump = 0.12, scale = 5, mottle = 0.1, rim = 0.3, glow = 0.12, wob = 0, to = null, y0 = 0, y1 = 1, emissive = 0, ei = 1, opacity = 1, side = THREE.FrontSide, map = null } = o;
   m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, emissive, emissiveIntensity: ei, transparent: opacity < 1, opacity, side, map, envMapIntensity: 0.55 + (1 - rough) * 0.6 });
-  const u = { uTime: U.time, uShake: U.shake, uK: { value: new THREE.Vector4(bump, scale, mottle, rim) }, uL: { value: new THREE.Vector4(glow, wob, y0, y1) }, uTo: { value: C(to ?? color) } };
+  const u = { uTime: U.time, uShake: U.shake, uK: { value: new THREE.Vector4(bump, scale, mottle, rim) }, uL: { value: new THREE.Vector4(glow, wob, to === null ? -9e3 : y0, to === null ? -8e3 : y1) }, uTo: { value: C(to ?? color) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as P from './props.js';
 import { environment } from './look.js';
 import { rule } from './skip.js';
+import { makeWobbles } from './puppet.js';
 
 // What Pip can carry: a model (also the picture in the bar) and how it is turned for the picture. What Pip says about it,
 // and what it does together with other things, is in strings.js and the story files (@item.<id>.look, @item.<a>+<b>).
@@ -16,6 +17,16 @@ export const ITEMS = {
   form: { model: (s) => P.form9(!!s?.flag('stampd')), key: (s) => (s?.flag('stampd') ? 'form2' : 'form'), rx: -0.1, ry: 0.25, rz: 0.08 },
   barnacle: { model: () => P.barnacle(), rx: 0.6 },
   porridge: { model: P.goo, rz: -0.65, ry: 0.2 },
+  letterA: { model: () => P.letter(0xffb3cf, 0xe0213f), rx: -0.15, ry: 0.35, rz: 0.12 },
+  letterB: { model: () => P.letter(0xb9bccb, 0x5a5a66), rx: -0.15, ry: 0.35, rz: 0.12 },
+  letterC: { model: () => P.letter(0xffd25a, 0x8f8bf0), rx: -0.15, ry: 0.35, rz: 0.12 },
+  ticket: { model: P.ticket, rz: 0.15, ry: 0.2 },
+  coin: { model: P.coin, ry: 0.5 },
+  key: { model: () => P.makeKey(1), rz: -0.6, ry: 0.3 },
+  wob: { model: () => makeWobbles().group, rx: 0.1 },
+  chalk: { model: () => P.G(P.stick(0xffffff)), rz: -0.7 },
+  candle: { model: P.candle, rx: 0.2 },
+  wax: { model: P.wax, rx: 0.2 },
   cosy: { model: () => P.knit(0.36, 0.42), rx: 0.3 },
 };
 

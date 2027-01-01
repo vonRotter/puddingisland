@@ -40,6 +40,13 @@ export function knit(r = 0.36, h = 0.4, cols = [0xff6b8a, 0xfff3df, 0x6fd6c2]) {
 export const form9 = (ok = false) => G(mesh(box(0.5, 0.68, 0.02, 0.008), clay(0xfff8e8, { bump: 0.1 }), 0, 0.34, 0), ...[0, 1, 2, 3, 4].map((i) => mesh(box(0.34 - (i % 2) * 0.1, 0.022, 0.008, 0.003), clay(0x6b6480), -0.02, 0.58 - i * 0.07, 0.013)), ...[0, 1, 2].map((i) => mesh(box(0.06, 0.06, 0.008, 0.003), clay(0x9a90b8), -0.15, 0.2 - i * 0.07 + 0.02, 0.013)), ...(ok ? [mesh(box(0.34, 0.11, 0.01, 0.01), clay(0xd8324a), 0.04, 0.16, 0.018, { rz: 0.16 })] : []));
 export const goo = () => { const s = woodenSpoon(); s.add(mesh(ball(0.12, 20, 14), clay(0xe8dcc0, { rough: 0.3, bump: 0.8, scale: 14 }), 0, 0.93, 0.07, { s: [0.9, 1.1, 0.7] })); return s; };
 export const coin = () => G(mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 40), sugar(0xffc93c, { metal: 0.7, rough: 0.22 }), 0, 0.28, 0, { rx: Math.PI / 2 }), mesh(new THREE.TorusGeometry(0.2, 0.02, 8, 32), sugar(0xe0a020, { metal: 0.7 }), 0, 0.28, 0.03));
+export const stick = (c) => mesh(pill(0.08, 0.5), clay(c, { rough: 1, bump: 0.3, scale: 20 }), 0, 0.3, 0);
+export const candle = () => G(mesh(pole(0.13, 0.42, 0.12), sugar(0xffe2a0, { glow: 0.8 })), mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.06, 30), sugar(0xe7ae3c, { metal: 0.6 }), 0, 0, 0), mesh(ball(0.07), lit(0xffd27a, 2.4), 0, 0.53, 0, { s: [0.8, 1.7, 0.8], cast: false }));
+export const wax = () => { const m = jelly(0xffb22e, { rough: 0.2, glow: 0.55 }); return G(mesh(ball(0.26), m, 0, 0.2, 0, { s: [1.1, 0.8, 1] }), mesh(ball(0.17), m, 0.16, 0.32, 0.05), mesh(ball(0.13), m, -0.18, 0.3, 0.08)); };
+/** An envelope with a stamp. */
+export const letter = (c, stamp) => { const m = clay(c, { rough: 0.9, bump: 0.15, scale: 14 }), d = clay(new THREE.Color(c).multiplyScalar(0.72).getHex(), { rough: 0.9, bump: 0 }); return G(mesh(box(0.72, 0.48, 0.035, 0.012), m, 0, 0.24, 0), mesh(rope([[-0.35, 0.47, 0.02], [-0.02, 0.2, 0.024], [0.02, 0.2, 0.024], [0.35, 0.47, 0.02]], 0.01), d), mesh(ball(0.06), clay(stamp, { rough: 0.35 }), 0, 0.2, 0.025, { s: [1, 1, 0.3] })); };
+/** Number 66. Or 99. */
+export const ticket = () => { const g = sign(0.5, 0.5, [{ text: '66', size: 0.36, color: '#d8324a' }], { bg: '#fff8e8', frame: 0xffe3ea, thick: 0.02 }); g.add(mesh(box(0.3, 0.016, 0.006, 0.002), clay(0xd8324a), 0, -0.19, 0.02)); return G(at(g, 0, 0.3, 0)); };
 export { makeKey };
 
 // ---------- bigger things ----------

@@ -5,7 +5,9 @@ import { addLights } from '../core/world.js';
 import './adventure/strings.js';
 import { AdventureEngine } from './adventure/engine.js';
 import { ROOMS, CHAPTERS } from './adventure/rooms.js';
-import { count } from './adventure/script.js';
+import { count, usedWords } from './adventure/script.js';
+import { PUZZLES, currentPuzzle } from './adventure/skip.js';
+import { RIVALS, ACTS } from './adventure/contest.js';
 
 // Pudding Island: a comic point-and-click story in five chapters. Pip is on trial with the Sea Post, and the first parcel is
 // addressed to an island. docs/STORY.md has the whole story, who is who, and how the puzzles go.
@@ -24,6 +26,7 @@ export class AdventureScene extends MiniGame {
     this.lights = addLights(this.scene, { size: 12, target: new THREE.Vector3(), dir: new THREE.Vector3(0.45, 1, 0.9) });
     this.lights.sun.shadow.normalBias = 0.035;
     this.engine = new AdventureEngine(this, { rooms: ROOMS, start: CHAPTERS[1].room, chapters: CHAPTERS });
+    this.story = { PUZZLES, RIVALS, ACTS, ROOMS, currentPuzzle, usedWords }; // (for the tests)
     this.state = 'play'; // (no countdown: the title is the start)
     this.playStart = 0;
     game.audio.playMusic('isl.morning');

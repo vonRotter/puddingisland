@@ -175,7 +175,7 @@ export function makePip(color = 0xffc93c) {
   b.add(bag);
   const dark = clay(darker(color, 0.62)), feet = pair((s) => mesh(ball(0.13, 18, 12), dark, s * 0.17, 0.07, 0.05, { s: [1, 0.62, 1.4] })), hands = pair((s) => mesh(ball(0.095, 16, 12), skin, s * 0.5, 0.5, 0.14));
   const p = new Puppet({ body: b, face, top: 1.2, feet, hands, wide: 0.45, front: 0.72 });
-  p.cap = postCap(); p.cap.position.set(0.02, 1.13, 0.02); p.cap.rotation.set(-0.05, 0, -0.1); b.add(p.cap);
+  p.bag = bag; p.cap = postCap(); p.cap.position.set(0.02, 1.13, 0.02); p.cap.rotation.set(-0.05, 0, -0.1); b.add(p.cap);
   return p;
 }
 

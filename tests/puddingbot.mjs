@@ -58,5 +58,5 @@ export async function openPudding(page, save = null) {
       start: async (which) => { e.updateTitle({ sy: 0, a: false }); e.time = 1; e.title.index = e.title.options.findIndex((o) => o.id === which); e.updateTitle({ sy: 0, a: true }); await new Promise((r) => setTimeout(r, 30)); e.ui.setTitle(null); await settle(); },
       flag: (f) => !!e.flag(f), items: () => [...e.save.inventory].sort().join() };
   });
-  await page.evaluate(async () => { window.adv.rivals = (await import('/src/scenes/adventure/contest.js')).RIVALS; window.adv.skip = await import('/src/scenes/adventure/skip.js'); });
+  await page.evaluate(() => { const st = window.game.current.story; window.adv.story = st; window.adv.rivals = st.RIVALS; });
 }

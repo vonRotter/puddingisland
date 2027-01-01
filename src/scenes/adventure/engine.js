@@ -7,7 +7,7 @@ import { AdvUI } from './ui.js';
 import { ITEMS, itemIcon } from './items.js';
 import { triedPuzzle } from './skip.js';
 import { U, BREATH, Lens, environment, sky as makeSky, C } from './look.js';
-import { makePip, putSocks } from './puppet.js';
+import { makePip, putSocks, makeWobbles } from './puppet.js';
 import { BLOCKS, TALKS, block, runBlock, runTalk } from './script.js';
 import { card, preview } from './contest.js';
 import { NOISES } from './noises.js';
@@ -122,6 +122,7 @@ export class AdventureEngine {
   // ---------- Pip ----------
 
   makePip() {
+    this.inBag = this.rider = null;
     this.pipChar = makePip(this.host.players[0]?.color ?? 0xffc93c);
     this.pip = this.pipChar.group;
     this.pip.scale.setScalar(PIP_SCALE);
@@ -140,6 +141,18 @@ export class AdventureEngine {
     if (obj) { obj.position.y -= 0.06; this.pipChar.head.add(obj); }
   }
 
+  /** Somebody sits on Pip's head (null: off again). */
+  ride(obj) { this.rider?.parent?.remove(this.rider); this.rider = obj; if (obj) this.pipChar.head.add(obj); }
+
+  /** Wobbles comes along, and looks out of the bag. */
+  bagWob() {
+    const on = this.flag('wob.free') && !this.actors.wob?.puppet?.group.visible;
+    if (this.inBag) this.inBag.group.visible = on;
+    if (!on) return;
+    if (!this.inBag) { const w = this.inBag = makeWobbles(); w.group.scale.setScalar(0.5); w.group.position.set(-0.03, 0.13, 0.06); w.group.rotation.z = -0.1; this.pipChar.bag.add(w.group); }
+    this.actors.wob = { name: 'who.wob', voice: 'wob', css: CSS.wob || '#8a5bd0', puppet: this.inBag, head: (v) => this.inBag.head.localToWorld(v.set(0, 0.1, 0)) };
+  }
+
   endContest() {
     this.contestOn = null;
     this.contestHide = false;
@@ -152,6 +165,8 @@ export class AdventureEngine {
 
   loadRoom(id, entry) {
     this.unloadRoom();
+    this.ride(null);
+    this.pip.position.y = 0;
     const def = this.rooms[id];
     const group = new THREE.Group();
     this.host.scene.add(group);
@@ -174,6 +189,7 @@ export class AdventureEngine {
     if (this.flag('socks')) putSocks(this.pipChar);
     this.pipChar.cap.visible = !this.flag('capless');
     this.wear(null);
+    this.bagWob();
     const at = entry ? def.entries[entry] : null;
     const pos = at ? [at.x, at.z] : this.save.pos || [def.entries.start.x, def.entries.start.z];
     const [x, z] = this.clampWalk(pos[0], pos[1]);
