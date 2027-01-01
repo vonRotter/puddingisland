@@ -92,7 +92,7 @@ pip: Chalk. White, dry, and ready to give somebody an opinion. | Kritt. Hvitt, t
 pip: A candle. It smells of honey. It's the first thing down here that is warm. | Et stearinlys. Det lukter honning. Det er det første her nede som er varmt.
 @item.wax.look
 pip: A lump of soft, golden wax. From an ear the size of a church. I'll wash my hands later. Twice. | En klump med myk, gyllen voks. Fra et øre på størrelse med en kirke. Jeg vasker hendene etterpå. To ganger.
-@item.candle+wob
+@item.candle+wob !ch4
 wob(happy): Ooh. That's lovely on the caramel. Hey. HEY. Not so close! | Åh. Det er deilig på karamellen. Hei. HEI. Ikke så nær!
 @item.candle+parcel
 pip(stern): Rule 2: Do not set fire to the post. Somebody must have tried, since it's number two. | Regel 2: Ikke sett fyr på posten. Noen må ha prøvd, siden den er nummer to.

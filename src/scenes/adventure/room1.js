@@ -33,11 +33,12 @@ function boat() {
 const candyPoleAt = (x, h) => at(candyPole(h, 0.045, 0xfff3df, 0x2f5fa8), x, 0.6, 0);
 
 /** The lighthouse, far out: a wafer roll in a nightcap. */
-function lighthouse() {
+export function lighthouse() {
   const g = G(mesh(turned((v) => [0.62 - v * 0.2, v * 4], 10, 40), crumb(0xf3dcae)), mesh(ball(0.5), lit(0xffe9b8, 0.5), 0, 4.2, 0), mesh(turned((v) => [1.9 * Math.cos(v * 1.5) + 0.1, v * 0.8], 10, 30), clay(0x9a8a92), 0, -0.6, 0));
   for (let i = 0; i < 4; i++) g.add(mesh(new THREE.TorusGeometry(0.6 - i * 0.045, 0.07, 8, 36), sugar(0xe86a7c), 0, 0.5 + i, 0, { rx: 1.57 }));
   const wool = clay(0x8f8bf0, { rough: 1, bump: 1, scale: 10 });
-  g.add(mesh(new THREE.TorusGeometry(0.52, 0.13, 10, 36), clay(0xfff3df, { rough: 1, bump: 1, scale: 10 }), 0, 4.3, 0, { rx: 1.57 }), mesh(turned((v) => [0.52 * Math.cos(v * 1.5), v * 0.9], 12, 30), wool, 0, 4.3, 0), mesh(rope([[0, 5.1, 0], [0.4, 5.3, 0], [0.8, 4.9, 0], [0.85, 4.5, 0]], 0.13), wool), mesh(ball(0.18), clay(0xfff3df, { rough: 1, bump: 1, scale: 14 }), 0.85, 4.35, 0));
+  g.glow = g.children[1]; g.cap = G(); g.add(g.cap);
+  g.cap.add(mesh(new THREE.TorusGeometry(0.52, 0.13, 10, 36), clay(0xfff3df, { rough: 1, bump: 1, scale: 10 }), 0, 4.3, 0, { rx: 1.57 }), mesh(turned((v) => [0.52 * Math.cos(v * 1.5), v * 0.9], 12, 30), wool, 0, 4.3, 0), mesh(rope([[0, 5.1, 0], [0.4, 5.3, 0], [0.8, 4.9, 0], [0.85, 4.5, 0]], 0.13), wool), mesh(ball(0.18), clay(0xfff3df, { rough: 1, bump: 1, scale: 14 }), 0.85, 4.35, 0));
   return g;
 }
 
