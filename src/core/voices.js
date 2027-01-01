@@ -82,6 +82,7 @@ export const SPEAKERS = {
   'adv.stan': { type: 'sleepy', seed: 'stan' },
   'adv.crowd': 'friendly',
   'adv.mum': { type: 'grandma', pitch: -0.45, rate: -0.1, seed: 'mum' },
+  'adv.teacher': { type: 'owl', pitch: -0.35, rate: -0.05, seed: 'volcano' },
   'adv.flan': { type: 'gruff', seed: 'bigpudding', pitch: -0.2, rate: -0.12 }, // the island
 };
 

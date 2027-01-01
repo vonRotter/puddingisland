@@ -55,7 +55,7 @@ export const MOODS = {
 
 export class Face {
   /** r: eye radius; gap: half the distance between the eyes; skin: colour of the lids; mw: mouth width; my: mouth height below the eyes; curve: radius of the body there. */
-  constructor({ r = 0.15, gap = 0.17, skin = 0xffc93c, brow = 0x3a2038, mw = 0.5, my = -0.26, curve = 0.45, mz = 0.02, cheeks = 0xff8fa8, pupil = 0x2b1a33, out = 0.55, tilt = 0, eyeZ = 0 } = {}) {
+  constructor({ r = 0.15, gap = 0.17, skin = 0xffc93c, brow = 0x3a2038, mw = 0.5, my = -0.26, curve = 0.45, mz = 0.02, cheeks = 0xff8fa8, pupil = 0x2b1a33, out = 0.55, tilt = 0, eyeZ = 0, fine = false } = {}) {
     this.g = new THREE.Group();
     this.o = { r, gap, out };
     this.eyes = []; this.brows = [];
@@ -63,16 +63,16 @@ export class Face {
     for (const s of [-1, 1]) {
       const e = new THREE.Group(); e.position.set(s * gap, 0, eyeZ); e.rotation.y = s * 0.16;
       const b = new THREE.Group(); b.scale.set(r, r * 1.12, r * out); e.add(b);
-      b.add(mesh(ball(1, 24, 18), white, 0, 0, 0, { cast: false }));
+      b.add(mesh(ball(1, ...(fine ? [60, 44] : [24, 18])), white, 0, 0, 0, { cast: false }));
       const p = new THREE.Group(); b.add(p);
-      const pu = mesh(ball(0.5, 20, 14), ink, 0, 0, 0.66, { cast: false, s: [1, 0.95, 0.75] }); p.add(pu);
-      p.add(mesh(ball(0.15, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0.16, 0.2, 1.0, { cast: false, get: false }));
-      const dome = new THREE.SphereGeometry(1.07, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+      const pu = mesh(ball(0.5, ...(fine ? [56, 40] : [20, 14])), ink, 0, 0, 0.66, { cast: false, s: [1, 0.95, 0.75] }); p.add(pu);
+      const shine = mesh(ball(0.15, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0.16, 0.2, 1.0, { cast: false, get: false }); p.add(shine);
+      const dome = new THREE.SphereGeometry(1.07, fine ? 60 : 24, fine ? 30 : 12, 0, Math.PI * 2, 0, Math.PI / 2);
       const up = mesh(dome, lidM, 0, 0, 0, { cast: false }), low = mesh(dome, lidM, 0, 0, 0, { cast: false });
       b.add(up, low);
       const ar = mesh(new THREE.TorusGeometry(r * 0.8, r * 0.17, 8, 18, Math.PI), lineM, 0, -r * 0.3, r * out * 0.7, { cast: false }); e.add(ar);
       this.g.add(e);
-      this.eyes.push({ e, b, p, pu, up, low, ar, s });
+      this.eyes.push({ e, b, p, pu, up, low, ar, s, shine: fine ? shine : null });
       const br = new THREE.Group(); br.position.set(s * gap, r * 1.5, r * out * 0.6 + eyeZ);
       br.add(mesh(pill(r * 0.16, r * 1.1), lineM, 0, 0, 0, { rz: Math.PI / 2, cast: false })); this.g.add(br); this.brows.push({ br, s, y: br.position.y });
     }
@@ -105,7 +105,7 @@ export class Face {
       e.b.scale.set(r * n.big, r * 1.12 * n.big, r * this.o.out * n.big); e.e.position.x = e.s * gap * (1 + n.apart * 0.22);
       e.pu.scale.set(n.small, 0.95 * n.small, 0.75);
       e.p.rotation.y = THREE.MathUtils.clamp(n.px * 0.55 - e.s * n.cross * 0.6, -0.75, 0.75); e.p.rotation.x = -n.py * 0.45;
-      e.up.rotation.x = -1.25 + lid * 2.0; e.low.rotation.x = Math.PI + 1.25 - n.low * 1.3 - (lid > 0.9 ? 0.55 : 0); e.up.visible = lid > 0.02; e.low.visible = n.low > 0.04 || lid > 0.9;
+      e.up.rotation.x = -1.25 + lid * 2.0; e.low.rotation.x = Math.PI + 1.25 - n.low * 1.3 - (lid > 0.9 ? 0.55 : 0); e.up.visible = lid > 0.02; if (e.shine) e.shine.visible = lid < 0.42; e.low.visible = n.low > 0.04 || lid > 0.9;
     }
     for (const b of this.brows) { b.br.position.y = b.y + n.by * r * 0.6; b.br.position.x = b.s * gap * (1 + n.apart * 0.22); b.br.rotation.z = -b.s * n.bt * -0.6 * -1; }
     if (this.talking) { if ((this.tt -= dt) < 0) { this.tt = 0.07 + Math.random() * 0.08; const l = ['talk1', 'talk2', 'talk3', 'small', m.arc ? 'laugh' : 'talk2']; this.sylMouth = l[Math.floor(Math.random() * l.length)]; } this.draw(this.sylMouth); } else this.draw(m.mouth);

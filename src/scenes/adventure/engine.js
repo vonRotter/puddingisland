@@ -36,7 +36,7 @@ const PIP_SPEED = 3.3;
 const PIP_SCALE = 0.9;
 
 /** The colour of each speaker's bubble. */
-const CSS = { grum: '#6a48b4', gull: '#4a8fc8', granny: '#d9527a', mayor: '#c98520', wob: '#e85f86', stan: '#7a7888', echo: '#9a5a3a', claw: '#d9432a', digby: '#6b5868', flan: '#c9772e', mum: '#8a3f6a', crowd: '#3a8f84' };
+const CSS = { grum: '#6a48b4', gull: '#4a8fc8', granny: '#d9527a', mayor: '#c98520', wob: '#e85f86', stan: '#7a7888', echo: '#9a5a3a', claw: '#d9432a', digby: '#6b5868', flan: '#c9772e', mum: '#8a3f6a', crowd: '#3a8f84', teacher: '#b0452f' };
 
 const _ray = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
@@ -247,9 +247,9 @@ export class AdventureEngine {
     let x = clampX(this.pip.position.x), k = 1, y = 0;
     if (this.fixedShot) { x = this.fixedShot.x; k = this.fixedShot.z; } else if (this.contestOn) {
       const o = this.actors[this.contestActor()]?.puppet?.group.position.x ?? this.pip.position.x;
-      x = (this.pip.position.x + o) / 2; k = c.near ?? 1.75; y = -0.35;
+      x = (this.pip.position.x + o) / 2; k = c.contestNear ?? c.near ?? 1.75; y = -0.35;
     } else if (this.mode === 'script' && this.otherSpoke && this.room.def.close !== false) {
-      const o = this.otherSpoke.puppet?.group;
+      const o = !this.otherSpoke.wide && this.otherSpoke.puppet?.group;
       if (o) { const d = Math.abs(o.position.x - this.pip.position.x); if (d < 5) { x = (this.pip.position.x + o.position.x) / 2; k = Math.min(c.near ?? 1.55, Math.max(1, (c.viewW * 0.62) / (d + 2.2))); y = -0.1; } }
     }
     if (this.script?.cmd?.type === 'choose') y -= 0.45;
