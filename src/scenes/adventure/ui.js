@@ -63,24 +63,35 @@ const CSS = `
 .adv-cursor img { position: absolute; left: 10px; top: 10px; width: 46px; height: 46px; filter: drop-shadow(0 2px 0 rgba(43,35,64,.4)); }
 .adv-cursor .tag { position: absolute; left: 0; top: 26px; transform: translateX(-50%); white-space: nowrap; font-weight: 700;
   font-size: clamp(13px, 1.25vw, 20px); color: #fff; paint-order: stroke fill; -webkit-text-stroke: 0.25em #2b2340; }
-.adv-meters { top: 2vh; left: 50%; transform: translateX(-50%); display: flex; gap: 2vw; align-items: center; }
-.adv-meter { background: #fff; border-radius: 999px; padding: 6px 16px; display: flex; gap: 8px; align-items: center; font-weight: 700; white-space: nowrap;
-  font-size: clamp(14px, 1.5vw, 24px); box-shadow: 0 4px 0 rgba(43,35,64,.2); border: 4px solid var(--c); }
-.adv-meter .g { width: 1.25em; height: 1.25em; border-radius: 50%; border: 3px solid var(--c); background: #f3f0fa; position: relative; }
-.adv-meter .g.full { background: var(--c); animation: adv-wobble .5s ease; }
-.adv-meter .g.full::after { content: ''; position: absolute; left: 22%; right: 22%; top: 45%; height: 28%; border-radius: 0 0 99px 99px; background: #fff; }
-.adv-duel-tag { white-space: nowrap; font-weight: 700; color: #fff; font-size: clamp(18px, 2vw, 32px); paint-order: stroke fill; -webkit-text-stroke: 0.22em #ff6fae; }
+.adv-toast { left: 50%; top: 3vh; transform: translateX(-50%); background: #ffd84a; color: var(--ink); border-radius: 999px; padding: 6px 22px; font-weight: 700;
+  font-size: clamp(15px, 1.6vw, 26px); box-shadow: 0 5px 0 rgba(43,35,64,.25); white-space: nowrap; animation: adv-toast 3.6s ease both; }
+@keyframes adv-toast { 0% { transform: translate(-50%, -140%); } 8%, 88% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -40%); opacity: 0; } }
+.adv-contest { left: 50%; bottom: 1.5vh; transform: translateX(-50%); display: flex; gap: 14px; align-items: stretch; width: min(1120px, 96vw); justify-content: center; }
+.adv-contest > div { background: rgba(43,35,64,.93); color: #fff; border-radius: 24px; padding: 12px 16px; box-shadow: 0 8px 0 rgba(43,35,64,.25); }
+.adv-pick { flex: 1.35; } .adv-notes { flex: 1; font-size: clamp(12px, 1.2vw, 19px); font-weight: 600; }
+.adv-pick .head, .adv-notes .head { color: #ffd84a; font-weight: 700; font-size: clamp(13px, 1.35vw, 22px); padding-bottom: 5px; display: flex; justify-content: space-between; gap: 12px; }
+.adv-cheeks i { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-left: .2em; background: rgba(255,255,255,.18); } .adv-cheeks i.on { background: #ff7f93; }
+.adv-row { display: grid; grid-template-columns: 5.2em 1.6em 1fr 1.6em; align-items: center; font-size: clamp(15px, 1.65vw, 27px); font-weight: 700; padding: 2px 10px; border-radius: 14px; color: #d9d2ff; }
+.adv-row .lb { font-size: .7em; color: #b9aff0; } .adv-row .ar { text-align: center; color: #ffd84a; } .adv-row .vl { text-align: center; }
+.adv-row.on { background: rgba(255,255,255,.16); color: #fff; }
+.adv-go { display: flex; gap: 10px; padding-top: 6px; } .adv-go div { flex: 1; text-align: center; border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: clamp(14px, 1.5vw, 24px); background: rgba(255,255,255,.12); color: #d9d2ff; white-space: nowrap; }
+.adv-go div:first-child { flex: 2; } .adv-go .on { background: #ffd84a; color: var(--ink); }
+.adv-log { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; color: #d9d2ff; } .adv-log b { color: #ffd84a; letter-spacing: .1em; white-space: nowrap; }
+.adv-chapter { inset: 0; background: #2a1738; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: adv-fade .45s ease; }
+.adv-chapter .n { color: #ff9fb6; font-weight: 700; font-size: clamp(16px, 2vw, 32px); letter-spacing: .08em; }
+.adv-chapter .t { color: #fff4dc; font-weight: 700; font-size: clamp(34px, 6vw, 104px); line-height: 1.05; max-width: 86vw; }
+.adv-chapter .rule { width: 9vw; height: 6px; border-radius: 9px; background: #ffd84a; margin: 2vh 0; }
+@keyframes adv-fade { from { opacity: 0; } }
 @keyframes adv-wobble { 0% { transform: scale(1.5) rotate(-20deg); } 100% { transform: none; } }
-.adv-title { left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(255,250,240,.96); border-radius: 36px;
-  padding: clamp(18px, 3vw, 40px) clamp(26px, 4.5vw, 70px); text-align: center; box-shadow: 0 10px 0 rgba(43,35,64,.22);
-  animation: adv-card .4s cubic-bezier(.2,1.5,.4,1); min-width: min(620px, 90vw); }
-.adv-title .logo { font-size: clamp(30px, 4.6vw, 76px); font-weight: 700; line-height: 1; color: #ff6fae;
-  paint-order: stroke fill; -webkit-text-stroke: 0.12em #2b2340; letter-spacing: 0.01em; }
-.adv-title .sub { font-size: clamp(16px, 1.9vw, 30px); font-weight: 600; margin: 10px 0 16px; color: #7a5bd0; }
-.adv-title .opt { font-size: clamp(18px, 2.2vw, 34px); font-weight: 700; padding: 6px 20px; border-radius: 999px; margin: 6px auto; width: fit-content; }
-.adv-title .opt small { display: block; font-size: 0.5em; font-weight: 600; opacity: 0.75; }
-.adv-title .opt.on { background: #ffd84a; box-shadow: 0 4px 0 rgba(43,35,64,.2); }
-.adv-title .foot { margin-top: 12px; font-size: clamp(12px, 1.2vw, 18px); font-weight: 600; opacity: 0.8; }
+.adv-title { left: 5vw; top: 50%; transform: translateY(-50%); text-align: left; max-width: 52vw; }
+.adv-title .logo { font-size: clamp(44px, 8.4vw, 150px); font-weight: 700; line-height: .86; color: #fff4dc; paint-order: stroke fill; -webkit-text-stroke: .13em #7a3320;
+  filter: drop-shadow(0 .05em 0 #4d1d18) drop-shadow(0 .16em .18em rgba(60,16,40,.35)); transform: rotate(-3deg); transform-origin: 0 50%; }
+.adv-title .logo span { display: block; } .adv-title .logo span:nth-child(2) { color: #ffb3c6; margin-left: .55em; }
+.adv-title .sub { font-size: clamp(16px, 1.9vw, 31px); font-weight: 700; margin: 1.6vh 0 2vh .2em; color: #fff; paint-order: stroke fill; -webkit-text-stroke: .22em #4a2340; }
+.adv-title .opt { font-size: clamp(18px, 2.2vw, 36px); font-weight: 700; padding: 6px 26px; border-radius: 999px; margin: 8px 0; width: fit-content; background: rgba(255,250,240,.9); color: var(--ink); box-shadow: 0 4px 0 rgba(43,35,64,.25); }
+.adv-title .opt small { display: block; font-size: .5em; font-weight: 600; opacity: .75; }
+.adv-title .opt.on { background: #ffd84a; transform: scale(1.06); transform-origin: 0 50%; }
+.adv-title .foot { margin: 14px 0 0 .4em; font-size: clamp(12px, 1.2vw, 18px); font-weight: 700; color: #fff; paint-order: stroke fill; -webkit-text-stroke: .22em #4a2340; }
 .adv-tbc { left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; animation: adv-card .6s cubic-bezier(.2,1.5,.4,1); }
 @keyframes adv-card { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 .adv-tbc .big { font-size: clamp(40px, 7vw, 120px); font-weight: 700; color: #ffd84a; paint-order: stroke fill; -webkit-text-stroke: 0.14em #2b2340; font-style: italic; }
@@ -115,8 +126,10 @@ export class AdvUI {
     this.bubble.style.display = 'none';
     this.caption = div('adv-caption', this.root);
     this.caption.style.display = 'none';
-    this.meters = div('adv-meters', this.root);
-    this.meters.style.display = 'none';
+    this.contest = div('adv-contest', this.root);
+    this.contest.style.display = 'none';
+    this.chapter = div('adv-chapter', this.root);
+    this.chapter.style.display = 'none';
     this.bottom = div('adv-bottom', this.root);
     this.sentence = div('adv-sentence', this.bottom);
     this.hints = div('adv-hints', this.bottom);
@@ -241,13 +254,26 @@ export class AdvUI {
     return [...this.choices.querySelectorAll('.adv-choice')].map((el) => el.getBoundingClientRect());
   }
 
-  // ---------- duel meters ----------
+  // ---------- the contest (contest.js card()) ----------
 
-  setMeters(m) {
-    if (!m) { this.show(this.meters, false); this.cache.meters = null; return; }
-    const meter = (x) => `<div class="adv-meter" style="--c:${x.css}">${esc(x.name)} ${Array.from({ length: x.max }, (_, i) => `<span class="g ${i < x.value ? 'full' : ''}"></span>`).join('')}</div>`;
-    this.set('meters', this.meters, `${meter(m.left)}<div class="adv-duel-tag">${esc(m.title)}</div>${meter(m.right)}`);
-    this.show(this.meters, true);
+  setContest(c) {
+    if (!c) { this.show(this.contest, false); this.cache.contest = null; return; }
+    const on = (i) => (i === c.index ? 'on' : ''), n = c.rows.length, used = c.tries - c.left;
+    this.set('contest', this.contest, `<div class="adv-pick"><div class="head"><span>${esc(c.title)}</span><span class="adv-cheeks">${esc(c.cheeks)}${Array.from({ length: c.tries }, (_, i) => `<i class="${i < used ? 'on' : ''}"></i>`).join('')}</span></div>
+      ${c.rows.map((r, i) => `<div class="adv-row ${on(i)}" data-row="${i}"><span class="lb">${esc(r.label)}</span><span class="ar" data-d="-1">◀</span><span class="vl">${esc(r.value)}</span><span class="ar" data-d="1">▶</span></div>`).join('')}
+      <div class="adv-go"><div class="${on(n)}" data-row="${n}">${esc(c.go)}</div><div class="${on(n + 1)}" data-row="${n + 1}">${esc(c.leave)}</div></div></div>
+      ${c.log.length ? `<div class="adv-notes"><div class="head"><span>${esc(c.notes)}</span></div>${c.log.map((l) => `<div class="adv-log"><span>${esc(l.text)}</span><b>${'●'.repeat(l.hits)}${'○'.repeat(3 - l.hits)}</b></div>`).join('')}</div>` : ''}`);
+    this.show(this.contest, true);
+  }
+
+  /** What is under the mouse: { row, d: -1 or 1 on an arrow (or that half of the row) }. */
+  contestAt(x, y) {
+    for (const el of this.contest.querySelectorAll('[data-row]')) {
+      const r = el.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      return { row: +el.dataset.row, d: el.classList.contains('adv-row') ? (x < r.left + r.width * 0.62 ? -1 : 1) : 0 };
+    }
+    return null;
   }
 
   // ---------- cards ----------
@@ -255,12 +281,24 @@ export class AdvUI {
   setTitle(card) {
     if (!card) { this.show(this.title, false); this.cache.title = null; return; }
     const opts = card.options.map((o, i) => `<div class="opt ${i === card.index ? 'on' : ''}">${esc(o.text)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</div>`).join('');
-    this.set('title', this.title, `<div class="logo">${esc(card.logo)}</div><div class="sub">${esc(card.sub)}</div>${opts}<div class="foot">${esc(card.foot)}</div>`);
+    this.set('title', this.title, `<div class="logo">${card.logo.split(' ').map((w) => `<span>${esc(w)}</span>`).join('')}</div><div class="sub">${esc(card.sub)}</div>${opts}<div class="foot">${esc(card.foot)}</div>`);
     this.show(this.title, true);
   }
 
   titleRects() {
     return [...this.title.querySelectorAll('.opt')].map((el) => el.getBoundingClientRect());
+  }
+
+  /** A little line at the top: something new that Pip can do. */
+  note(text) {
+    this.toast?.remove();
+    this.toast = div('adv-toast', this.root);
+    this.toast.textContent = text;
+  }
+
+  showChapter(n, title) {
+    if (n) this.chapter.innerHTML = `<div class="n">${esc(n)}</div><div class="rule"></div><div class="t">${esc(title)}</div>`;
+    this.show(this.chapter, !!n);
   }
 
   showTbc(big, small) {

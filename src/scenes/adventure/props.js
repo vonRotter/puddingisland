@@ -1,390 +1,111 @@
-import * as THREE from 'three';
-import { COLORS, toon, basic, sharedGeo, faceted } from '../../core/palette.js';
-import { makeGrumble } from '../../core/critters.js';
+import { t } from '../../core/i18n.js';
+import { THREE, clay, sugar, jelly, crumb, lit, mesh, box, ball, pole, pill, turned, flan, glaze, cream, rope, many, sprinkles, rand, contact, sign, SWEETS } from './look.js';
+import { makeSock, makeKey } from './puppet.js';
 
-// Toon models for the adventure: characters, props and the little inventory items.
-// Everything is built from primitives with the shared toon() materials.
+// Things made of dessert that more than one place uses. A group stands on y = 0.
 
-export const sph = (r, w = 16, h = 12) => sharedGeo(`adv-sph${r}|${w}|${h}`, () => new THREE.SphereGeometry(r, w, h));
-export const boxG = (w, h, d) => sharedGeo(`adv-box${w}|${h}|${d}`, () => new THREE.BoxGeometry(w, h, d));
-export const cylG = (rt, rb, h, seg = 14) => sharedGeo(`adv-cyl${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg));
-export const coneG = (r, h, seg = 12) => sharedGeo(`adv-cone${r}|${h}|${seg}`, () => new THREE.ConeGeometry(r, h, seg));
+export const G = (...kids) => { const g = new THREE.Group(); if (kids.length) g.add(...kids); return g; };
+/** Put an object somewhere and hand it back. */
+export const at = (o, x = 0, y = 0, z = 0, ry = 0, s = 1) => { o.position.set(x, y, z); o.rotation.y = ry; if (s !== 1) o.scale.setScalar(s); return o; };
 
-export function mesh(geo, mat, x = 0, y = 0, z = 0, shadow = true) {
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(x, y, z);
-  m.castShadow = shadow;
-  return m;
+// ---------- hats and small things ----------
+const silver = () => sugar(0xdfe4ee, { metal: 0.75, rough: 0.28 });
+export const thimble = () => G(mesh(turned((v) => [v < 0.94 ? 0.085 - v * 0.02 : 0.066 * (1 - (v - 0.94) / 0.06), v < 0.94 ? v * 0.15 : 0.15 + (v - 0.94) * 0.2], 16, 28), clay(0xdfe4ee, { metal: 0.7, rough: 0.3, bump: 0.5, scale: 60 })), mesh(new THREE.TorusGeometry(0.088, 0.01, 8, 26), silver(), 0, 0.006, 0, { rx: Math.PI / 2 }));
+export const bucket = (c = 0xd6473c) => { const g = G(mesh(turned((v) => (v < 0.5 ? [0.2 + v * 0.14, v * 0.84] : [0.26 - (v - 0.5) * 0.1, 0.42 - (v - 0.5) * 0.7]), 16, 32), clay(c, { rough: 0.35, side: THREE.DoubleSide }))); g.add(mesh(new THREE.TorusGeometry(0.272, 0.014, 8, 36), silver(), 0, 0.42, 0, { rx: Math.PI / 2 }), mesh(new THREE.TorusGeometry(0.26, 0.012, 8, 24, Math.PI), silver(), 0, 0.42, 0, { rz: 0, rx: 0.5 })); return g; };
+export const bucketHat = () => { const g = bucket(); g.rotation.x = Math.PI; g.position.y = 0.4; g.scale.setScalar(1.15); return G(g); };
+export const starfish = (c = 0xff7f50) => { const g = G(mesh(turned((v, a) => { const r = 0.24 * (0.55 + 0.45 * Math.pow(0.5 + 0.5 * Math.cos(a * 5), 1.3)); return [r * Math.cos(v * Math.PI / 2), 0.075 * Math.sin(v * Math.PI / 2) * (1.3 - r * 2)]; }, 10, 100), clay(c, { bump: 0.9, scale: 30, mottle: 0.3 }))); g.add(...[-1, 1].map((s) => mesh(ball(0.018), clay(0x2b1a33, { rough: 0.2 }), s * 0.035, 0.085, 0.05))); return g; };
+export const sockHat = () => { const k = makeSock(0xffd25a, 2.1); k.rotation.z = 0.4; k.position.set(0.1, -0.02, -0.05); return G(k); };
+export const doily = () => G(mesh(turned((v, a) => [0.36 * v * (1 + 0.06 * Math.cos(a * 14) * v), 0.03 - v * v * 0.06 + 0.012 * Math.cos(a * 14) * v], 10, 168), clay(0xffffff, { side: THREE.DoubleSide, rough: 0.9, bump: 0.5, scale: 40 }), 0, 0.02, 0));
+export const glassLid = (r = 0.3) => G(mesh(new THREE.SphereGeometry(r, 32, 18, 0, 7, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xeaf6ff, roughness: 0.04, transparent: true, opacity: 0.28, side: THREE.DoubleSide, envMapIntensity: 1.6, depthWrite: false }), 0, 0, 0, { cast: false }), mesh(ball(r * 0.14), sugar(0xffffff), 0, r * 1.08, 0), mesh(new THREE.TorusGeometry(r, r * 0.035, 8, 40), sugar(0xffffff), 0, 0, 0, { rx: Math.PI / 2 }));
+export const creamHat = () => G(mesh(cream(0.25, 0.42), clay(0xfffaf0, { rough: 0.6 })), mesh(ball(0.07), sugar(0xe0213f), 0, 0.42, 0));
+export const barnacle = (r = 0.08) => G(mesh(turned((v, a) => [r * (1 - v * 0.55) * (1 + 0.09 * Math.cos(a * 9)), v * r * 1.1], 8, 54), clay(0xe9dfd0, { bump: 0.7, scale: 30, side: THREE.DoubleSide })), mesh(ball(r * 0.4), clay(0x6b5a70), 0, r * 0.8, 0));
+export const woodenSpoon = () => { const w = clay(0xc98a4e, { bump: 0.3, scale: 12, mottle: 0.25 }); return G(mesh(turned((v) => [0.028 + 0.008 * Math.cos(v * 6), v * 0.8], 10, 12), w), mesh(ball(0.12, 22, 16), w, 0, 0.9, 0, { s: [0.85, 1.25, 0.36] }), mesh(ball(0.085, 18, 12), clay(0xa56b36), 0, 0.91, 0.028, { s: [0.85, 1.25, 0.25] })); };
+export const postPen = () => { const b = sugar(0x2f5fa8), g = G(mesh(pole(0.045, 0.62), b, 0, 0.16, 0), mesh(new THREE.ConeGeometry(0.045, 0.16, 18), sugar(0xffcf52, { metal: 0.5 }), 0, 0.08, 0, { rx: Math.PI }), mesh(pole(0.05, 0.05), sugar(0xffcf52, { metal: 0.5 }), 0, 0.5, 0), mesh(ball(0.046), b, 0, 0.78, 0)); g.add(mesh(box(0.018, 0.3, 0.02, 0.008), sugar(0xffcf52, { metal: 0.5 }), 0, 0.66, 0.056)); return g; };
+export const ruleBook = () => { const c = clay(0x24406e, { rough: 0.8, bump: 0.3, scale: 18 }); return G(mesh(box(0.58, 0.78, 0.07, 0.03), c, 0, 0.39, 0.11), mesh(box(0.58, 0.78, 0.07, 0.03), c, 0, 0.39, -0.11), mesh(box(0.07, 0.78, 0.28, 0.03), c, -0.27, 0.39, 0), mesh(box(0.52, 0.72, 0.18, 0.01), clay(0xfff3dc, { bump: 0.5, scale: 40 }), 0.02, 0.39, 0), mesh(box(0.34, 0.2, 0.02, 0.02), sugar(0xffcf52, { metal: 0.4 }), 0.02, 0.5, 0.15)); };
+/** The parcel: brown paper, string, a label, and one corner that has had a hard time. cosy: the bell's cosy round it. */
+export function parcel(cosy = false) {
+  const g = G(), p = clay(0xc99660, { bump: 0.45, scale: 7, mottle: 0.2, rough: 0.9 }), st = clay(0xfff0d0, { bump: 0.6, scale: 40 });
+  g.add(mesh(box(0.56, 0.42, 0.44, 0.045), p, 0, 0.21, 0), mesh(box(0.575, 0.03, 0.03, 0.01), st, 0, 0.42, 0), mesh(box(0.03, 0.03, 0.455, 0.01), st, 0.02, 0.422, 0), mesh(box(0.03, 0.42, 0.02, 0.01), st, 0.02, 0.21, 0.224), mesh(box(0.575, 0.03, 0.02, 0.01), st, 0, 0.2, 0.224));
+  for (const s of [-1, 1]) g.add(mesh(new THREE.TorusGeometry(0.06, 0.014, 8, 20), st, 0.02 + s * 0.065, 0.45, 0, { rz: s * 0.5, ry: 0.3 }));
+  g.add(mesh(box(0.2, 0.13, 0.012, 0.005), clay(0xfffaf0), -0.14, 0.3, 0.226, { rz: 0.05 }), mesh(box(0.07, 0.08, 0.012, 0.004), clay(0xff6b8a), 0.19, 0.33, 0.226), mesh(ball(0.09), clay(0x9c6a3a, { rough: 0.3 }), 0.24, 0.05, 0.19, { s: [1, 0.8, 0.6] }));
+  if (cosy) { const k = knit(0.36, 0.3); k.scale.set(1.02, 1, 0.84); k.position.y = -0.01; g.add(k); }
+  return g;
 }
-
-export const WOOD = 0xc68a52;
-export const WOOD_DARK = 0x8f5f3a;
-const NAVY = 0x2f4b8f;
-
-/** A material with a canvas texture on it (not shared: disposed with the scene). */
-export function decalMaterial(canvas) {
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
-  return new THREE.MeshToonMaterial({ map, transparent: true, gradientMap: toon(0xffffff).gradientMap });
+/** Knitting: a striped tube with a bobble. */
+export function knit(r = 0.36, h = 0.4, cols = [0xff6b8a, 0xfff3df, 0x6fd6c2]) {
+  const g = G(), n = 6;
+  for (let i = 0; i < n; i++) g.add(mesh(new THREE.TorusGeometry(r, h / n * 0.62, 8, 44), clay(cols[i % cols.length], { rough: 1, bump: 1, scale: 34 }), 0, (i + 0.5) * h / n, 0, { rx: Math.PI / 2 }));
+  return g;
 }
+export const form9 = (ok = false) => G(mesh(box(0.5, 0.68, 0.02, 0.008), clay(0xfff8e8, { bump: 0.1 }), 0, 0.34, 0), ...[0, 1, 2, 3, 4].map((i) => mesh(box(0.34 - (i % 2) * 0.1, 0.022, 0.008, 0.003), clay(0x6b6480), -0.02, 0.58 - i * 0.07, 0.013)), ...[0, 1, 2].map((i) => mesh(box(0.06, 0.06, 0.008, 0.003), clay(0x9a90b8), -0.15, 0.2 - i * 0.07 + 0.02, 0.013)), ...(ok ? [mesh(box(0.34, 0.11, 0.01, 0.01), clay(0xd8324a), 0.04, 0.16, 0.018, { rz: 0.16 })] : []));
+export const goo = () => { const s = woodenSpoon(); s.add(mesh(ball(0.12, 20, 14), clay(0xe8dcc0, { rough: 0.3, bump: 0.8, scale: 14 }), 0, 0.93, 0.07, { s: [0.9, 1.1, 0.7] })); return s; };
+export const coin = () => G(mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 40), sugar(0xffc93c, { metal: 0.7, rough: 0.22 }), 0, 0.28, 0, { rx: Math.PI / 2 }), mesh(new THREE.TorusGeometry(0.2, 0.02, 8, 32), sugar(0xe0a020, { metal: 0.7 }), 0, 0.28, 0.03));
+export { makeKey };
 
-/** Draw on a fresh canvas: draw(ctx, w, h). */
-export function drawCanvas(w, h, draw) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  return c;
+// ---------- bigger things ----------
+
+/** A striped pole of boiled sugar. */
+export function candyPole(h, r = 0.07, a = 0xffffff, b = 0xff6b8a) {
+  const g = G(mesh(pole(r, h), sugar(a, { rough: 0.25 })));
+  const n = 42, pts = []; for (let i = 0; i <= n; i++) { const k = (i / n) * h / (r * 9) * Math.PI * 2; pts.push([Math.cos(k) * r * 0.86, (i / n) * h, Math.sin(k) * r * 0.86]); }
+  g.add(mesh(rope(pts, r * 0.36, Math.round(40 + h * 40)), sugar(b, { rough: 0.25 }), 0, 0, 0, { cast: false }));
+  return g;
 }
-
-/** Redraw a decal material's canvas (language switch). */
-export function redrawDecal(mat, draw) {
-  const c = mat.map.image;
-  const g = c.getContext('2d');
-  g.clearRect(0, 0, c.width, c.height);
-  draw(g, c.width, c.height);
-  mat.map.needsUpdate = true;
+/** A wafer plank. */
+export const plank = (w, h, d, c = 0xe3aa66) => mesh(box(w, h, d, 0.035), crumb(c, { scale: 6, bump: 0.35 }));
+export function crate(w = 0.9, h = 0.7, d = 0.7, c = 0xd99a5a) {
+  const g = G(mesh(box(w * 0.94, h * 0.96, d * 0.94, 0.03), crumb(0xa9703c), 0, h / 2, 0));
+  for (let i = 0; i < 3; i++) { g.add(mesh(box(w, h / 3 - 0.03, 0.05, 0.02), crumb(c), 0, h / 6 + (i * h) / 3, d / 2 - 0.02), mesh(box(0.05, h / 3 - 0.03, d, 0.02), crumb(c), w / 2 - 0.02, h / 6 + (i * h) / 3, 0), mesh(box(0.05, h / 3 - 0.03, d, 0.02), crumb(c), -w / 2 + 0.02, h / 6 + (i * h) / 3, 0)); }
+  for (const s of [-1, 1]) g.add(mesh(box(0.1, h, 0.07, 0.02), crumb(0xc07f42), s * (w / 2 - 0.05), h / 2, d / 2));
+  return g;
 }
-
-/** Text that fits a width: shrinks the font until it does. */
-export function fitText(g, text, x, y, maxW, size, weight = 700) {
-  let s = size;
-  do { g.font = `${weight} ${s}px Fredoka, 'Trebuchet MS', sans-serif`; s -= 2; } while (g.measureText(text).width > maxW && s > 8);
-  g.fillText(text, x, y);
-}
-
-// ---------- items ----------
-
-export function makeSpoon() {
-  const g = new THREE.Group();
-  g.add(mesh(cylG(0.035, 0.045, 0.7, 8), toon(0xd9a066), 0, 0, 0));
-  const bowl = mesh(sph(0.13), toon(0xd9a066), 0, 0.44, 0);
-  bowl.scale.set(0.95, 1.3, 0.45);
-  g.add(bowl);
-  // "It's a soup spoon. I can see the soup."
-  const soup = mesh(sph(0.09), toon(0xff9a3c), 0, 0.45, 0.035);
-  soup.scale.set(0.9, 1.1, 0.3);
-  g.add(soup);
+/** A lamp with a shade like a jelly mould. */
+export function lamp(h = 2.4, on = true) {
+  const g = G(candyPole(h, 0.06, 0xfff3df, 0xc46a3a), mesh(cream(0.14, 0.1), clay(0x8a4a2a), 0, 0, 0));
+  g.add(mesh(rope([[0, h, 0], [0.06, h + 0.2, 0], [0.3, h + 0.24, 0], [0.42, h + 0.05, 0]], 0.04), sugar(0x7a3d22)));
+  g.add(mesh(flan(0.2, 0.12, 0.2, { flutes: 8 }), sugar(0xff9f5a, { side: THREE.DoubleSide }), 0.42, h - 0.12, 0), mesh(ball(0.1), lit(on ? 0xffe2a0 : 0x8a7a70, on ? 2.4 : 0.1), 0.42, h - 0.13, 0, { cast: false }));
   return g;
 }
 
-export function makeDuck() {
-  const g = new THREE.Group();
-  const yellow = toon(0xffd23f);
-  const body = mesh(sph(0.22), yellow, 0, 0.18, 0);
-  body.scale.set(1.3, 0.85, 1);
-  const tail = mesh(coneG(0.08, 0.18, 8), yellow, -0.27, 0.27, 0);
-  tail.rotation.z = 0.9;
-  const head = mesh(sph(0.15), yellow, 0.16, 0.42, 0);
-  const beak = mesh(sph(0.08), toon(0xff8c2a), 0.31, 0.39, 0);
-  beak.scale.set(1.3, 0.45, 0.9);
-  g.add(body, tail, head, beak);
-  for (const s of [-1, 1]) {
-    g.add(mesh(sph(0.032, 8, 6), toon(COLORS.ink), 0.24, 0.47, s * 0.1));
-    const wing = mesh(sph(0.1), toon(0xffc21a), -0.02, 0.2, s * 0.19);
-    wing.scale.set(1.4, 0.7, 0.4);
-    g.add(wing);
+/** A house: a turned-out pudding with glaze, cream, a berry, a door, and windows. */
+export function house({ r = 1, h = 2, c = 0xff9fb0, top = 0x8a4526, seed = 1, door = true, windows = 2, berry = 0xe0213f, lights = false, flutes = 12, detail = true } = {}) {
+  const g = G(), R = rand(seed + 3), r1 = r * 0.78;
+  g.add(mesh(flan(r, r1, h, { flutes, depth: 0.04 }), jelly(c, { to: new THREE.Color(c).multiplyScalar(0.78).getHex(), y0: 0, y1: h * 0.5, glow: 0.22 })));
+  g.add(mesh(glaze(r1 * 0.98, { thick: r * 0.1, drip: h * 0.34, seed, slope: (r - r1) / h }), sugar(top, { wob: 1 }), 0, h - r * 0.05, 0));
+  g.add(mesh(cream(r1 * 0.5, r * 0.62), clay(0xfffaf0, { rough: 0.6, wob: 1 }), 0, h + r * 0.03, 0), mesh(ball(r * 0.13), sugar(berry), 0, h + r * 0.62, 0));
+  if (detail) g.add(sprinkles(16, (i) => { const a = i * 2.4 + seed, q = r1 * (0.5 + R() * 0.42); return { p: [Math.sin(a) * q, h + r * 0.045, Math.cos(a) * q], r: [Math.PI / 2, 0, R() * 6] }; }, r * 0.07));
+  const wall = (y) => r + (r1 - r) * Math.pow(Math.min(1, y / (h * 0.9)), 0.85);
+  if (door) {
+    const w = r * 0.42, dh = r * 0.78, q = wall(dh / 2) * 1.0, d = G(); d.position.set(0, 0, q - 0.02);
+    d.add(mesh(box(w + 0.16, dh + 0.1, 0.14, 0.07), crumb(0xf3dcae), 0, dh / 2, 0), mesh(new THREE.CylinderGeometry(w / 2 + 0.08, w / 2 + 0.08, 0.14, 30, 1, false), crumb(0xf3dcae), 0, dh, 0, { rx: Math.PI / 2 }), mesh(box(w, dh, 0.1, 0.05), sugar(0x7a3d22, { rough: 0.4 }), 0, dh / 2, 0.06), mesh(new THREE.CylinderGeometry(w / 2, w / 2, 0.1, 30), sugar(0x7a3d22, { rough: 0.4 }), 0, dh, 0.06, { rx: Math.PI / 2 }), mesh(ball(0.035), sugar(0xffcf52, { metal: 0.5 }), w * 0.3, dh * 0.5, 0.13));
+    g.add(d); g.userData.door = d;
   }
-  return g;
-}
-
-export function makeNote() {
-  const g = new THREE.Group();
-  const paper = mesh(boxG(0.5, 0.62, 0.02), toon(0xfff3d6), 0, 0, 0);
-  g.add(paper);
-  for (let i = 0; i < 5; i++) {
-    const w = i === 4 ? 0.2 : 0.34 - (i % 2) * 0.06;
-    g.add(mesh(boxG(w, 0.025, 0.01), toon(0x5a4f7a), -0.04 + (0.34 - w) * -0.5 + 0.03, 0.2 - i * 0.1, 0.015, false));
-  }
-  // A little red seal
-  g.add(mesh(cylG(0.06, 0.06, 0.02, 12), toon(0xe0455f), 0.15, -0.22, 0.015).rotateX(Math.PI / 2));
-  g.rotation.z = 0.08;
-  return g;
-}
-
-// ---------- props ----------
-
-/** The barrel that says DO NOT OPEN (tiny) and OPEN (huge). userData.lid opens; userData.label is the decal. */
-export function makeBarrel() {
-  const g = new THREE.Group();
-  const pts = [];
-  for (let i = 0; i <= 10; i++) {
-    const t = i / 10;
-    pts.push(new THREE.Vector2(0.42 + Math.sin(t * Math.PI) * 0.08, t * 1.1));
-  }
-  const body = mesh(sharedGeo('adv-barrel', () => new THREE.LatheGeometry(pts, 20)), toon(WOOD), 0, 0, 0);
-  body.receiveShadow = true;
-  g.add(body);
-  for (const y of [0.14, 0.96]) {
-    const band = mesh(sharedGeo('adv-band', () => new THREE.TorusGeometry(0.47, 0.03, 6, 24)), toon(0x6b5a7a), 0, y, 0);
-    band.rotation.x = Math.PI / 2;
-    g.add(band);
-  }
-  // Staves: thin dark lines
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + 0.2;
-    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) - Math.PI / 2) < 0.8) continue; // keep the label area clean
-    const st = mesh(boxG(0.02, 1.0, 0.02), toon(WOOD_DARK), Math.cos(a) * 0.49, 0.55, Math.sin(a) * 0.49, false);
-    g.add(st);
-  }
-  const lidPivot = new THREE.Group();
-  lidPivot.position.set(-0.42, 1.1, 0);
-  const lid = mesh(cylG(0.43, 0.43, 0.07, 20), toon(WOOD_DARK), 0.42, 0.03, 0);
-  lidPivot.add(lid);
-  g.add(lidPivot);
-  // Dark inside, seen once the lid is off
-  g.add(mesh(cylG(0.4, 0.4, 0.02, 18), toon(0x4a3326), 0, 1.06, 0, false));
-  const label = new THREE.Mesh(
-    sharedGeo('adv-barrelLabel', () => new THREE.CylinderGeometry(0.51, 0.51, 0.62, 16, 1, true, -0.7, 1.4)),
-    decalMaterial(drawCanvas(512, 400, () => {})),
-  );
-  label.position.y = 0.55;
-  g.add(label);
-  g.userData = { lid: lidPivot, label };
-  return g;
-}
-
-export function drawBarrelLabel(g, w, h, small, big) {
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillStyle = '#3b2a3f';
-  fitText(g, small, w / 2, h * 0.15, w * 0.5, 40, 600);
-  g.lineJoin = 'round';
-  g.strokeStyle = '#fff4dc';
-  g.lineWidth = 18;
-  g.font = `700 ${Math.round(h * 0.5)}px Fredoka, 'Trebuchet MS', sans-serif`;
-  let size = h * 0.5;
-  while (g.measureText(big).width > w * 0.9 && size > 20) { size -= 4; g.font = `700 ${Math.round(size)}px Fredoka, sans-serif`; }
-  g.strokeText(big, w / 2, h * 0.6);
-  g.fillStyle = '#e0364f';
-  g.fillText(big, w / 2, h * 0.6);
-}
-
-/** The seagull. Faces +x. userData: head, beak (lower jaw), wings. */
-export function makeSeagull() {
-  const g = new THREE.Group();
-  const white = toon(0xffffff);
-  const grey = toon(0xaab3c6);
-  const body = mesh(sph(0.22), white, 0, 0.3, 0);
-  body.scale.set(1.45, 1, 1);
-  const tail = mesh(coneG(0.13, 0.3, 4), grey, -0.36, 0.34, 0);
-  tail.rotation.z = Math.PI / 2 + 0.3;
-  tail.scale.set(1, 1, 0.4);
-  g.add(body, tail);
-  const wings = [];
-  for (const s of [-1, 1]) {
-    const w = new THREE.Group();
-    w.position.set(-0.04, 0.36, s * 0.2);
-    const wing = mesh(sph(0.2), grey, -0.05, 0, 0);
-    wing.scale.set(1.35, 0.5, 0.25);
-    const tip = mesh(sph(0.09), toon(COLORS.ink), -0.3, -0.02, 0);
-    tip.scale.set(1.3, 0.45, 0.25);
-    w.add(wing, tip);
+  for (let i = 0; i < windows; i++) {
+    const a = windows === 1 ? 0 : (i / (windows - 1) - 0.5) * 1.5, y = h * (0.5 + (i % 2) * 0.06), q = wall(y), w = G(); w.position.set(Math.sin(a) * q, y, Math.cos(a) * q); w.rotation.y = a; w.scale.setScalar(r);
+    w.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 28), crumb(0xf3dcae), 0, 0, 0, { rx: Math.PI / 2 }), mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.1, 26), lights ? lit(0xffd98a, 1.1) : sugar(0xfff0b8, { rough: 0.1 }), 0, 0, 0, { rx: Math.PI / 2, cast: false }), mesh(box(0.25, 0.025, 0.12, 0.01), crumb(0xf3dcae)), mesh(box(0.025, 0.25, 0.12, 0.01), crumb(0xf3dcae)));
     g.add(w);
-    wings.push(w);
-  }
-  const head = new THREE.Group();
-  head.position.set(0.26, 0.52, 0);
-  head.add(mesh(sph(0.15), white, 0, 0, 0));
-  const beakTop = mesh(coneG(0.055, 0.22, 8), toon(0xffc93c), 0.2, -0.01, 0);
-  beakTop.rotation.z = -Math.PI / 2;
-  beakTop.scale.set(1, 1, 0.8);
-  const dot = mesh(sph(0.025, 8, 6), toon(0xe0364f), 0.2, -0.04, 0);
-  const jaw = new THREE.Group();
-  jaw.position.set(0.1, -0.05, 0);
-  const low = mesh(coneG(0.04, 0.16, 8), toon(0xffb020), 0.08, 0, 0);
-  low.rotation.z = -Math.PI / 2;
-  jaw.add(low);
-  head.add(beakTop, dot, jaw);
-  for (const s of [-1, 1]) {
-    head.add(mesh(sph(0.045, 10, 8), white, 0.07, 0.04, s * 0.12));
-    head.add(mesh(sph(0.028, 8, 6), toon(COLORS.ink), 0.1, 0.04, s * 0.135));
-    // Stern brow: she knows what she wants
-    const brow = mesh(boxG(0.1, 0.025, 0.03), toon(0x6b6f85), 0.08, 0.1, s * 0.13);
-    brow.rotation.z = -0.45;
-    head.add(brow);
-  }
-  g.add(head);
-  for (const s of [-1, 1]) {
-    g.add(mesh(cylG(0.018, 0.018, 0.16, 6), toon(0xff8c42), 0.02, 0.08, s * 0.08));
-    const foot = mesh(sph(0.05, 8, 6), toon(0xff8c42), 0.06, 0.01, s * 0.08);
-    foot.scale.set(1.6, 0.35, 1);
-    g.add(foot);
-  }
-  g.userData = { head, jaw, wings, body };
-  return g;
-}
-
-/** Harbor Master Grumbleton: a grumble in a uniform two sizes too small. userData: body, feather, cap. */
-export function makeGrumbleton() {
-  const outer = new THREE.Group();
-  const g = makeGrumble(0x8c7ae6);
-  g.scale.setScalar(1.7);
-  outer.add(g);
-  // The jacket: a tight navy band that only just covers the lower half
-  const jacket = mesh(cylG(0.455, 0.33, 0.27, 18), toon(NAVY), 0, 0.24, 0);
-  g.add(jacket);
-  const belt = mesh(cylG(0.335, 0.31, 0.04, 18), toon(COLORS.gold), 0, 0.12, 0);
-  g.add(belt);
-  // Straining brass buttons, one of them hanging on by a thread
-  for (let i = 0; i < 3; i++) {
-    const b = mesh(sph(0.03, 8, 6), toon(COLORS.gold), (i === 1 ? 0.03 : 0), 0.18 + i * 0.07, 0.395 - i * 0.03);
-    g.add(b);
-  }
-  const loose = mesh(sph(0.03, 8, 6), toon(COLORS.gold), 0.09, 0.08, 0.36);
-  g.add(loose);
-  g.add(mesh(cylG(0.004, 0.004, 0.08, 4), toon(COLORS.ink), 0.085, 0.12, 0.36, false));
-  // Epaulettes perched on the "shoulders"
-  for (const s of [-1, 1]) {
-    const ep = mesh(boxG(0.14, 0.04, 0.12), toon(COLORS.gold), s * 0.4, 0.52, 0.02);
-    ep.rotation.z = -s * 0.6;
-    g.add(ep);
-  }
-  // A medal for "Most Grumbled"
-  g.add(mesh(cylG(0.04, 0.04, 0.015, 10), toon(0xff5d73), -0.18, 0.3, 0.36).rotateX(Math.PI / 2 - 0.4));
-  // A splendid mustache
-  for (const s of [-1, 1]) {
-    const m = mesh(sph(0.08, 10, 8), toon(0x3b2f55), s * 0.08, 0.43, 0.42);
-    m.scale.set(1.4, 0.5, 0.6);
-    m.rotation.z = s * 0.35;
-    g.add(m);
-  }
-  // A captain's cap far too small, on the very top
-  const cap = new THREE.Group();
-  cap.position.set(0.04, 0.88, 0);
-  cap.rotation.z = -0.15;
-  cap.add(mesh(cylG(0.12, 0.12, 0.09, 14), toon(0xffffff), 0, 0.05, 0));
-  cap.add(mesh(cylG(0.125, 0.125, 0.035, 14), toon(NAVY), 0, 0.015, 0));
-  const brim = mesh(cylG(0.09, 0.09, 0.015, 12, 1), toon(COLORS.ink), 0, 0, 0.09);
-  brim.scale.set(1, 1, 0.6);
-  cap.add(brim, mesh(sph(0.025, 8, 6), toon(COLORS.gold), 0, 0.05, 0.12));
-  g.add(cap);
-  // Tickle feather, shown during the duel
-  const feather = new THREE.Group();
-  feather.add(mesh(cylG(0.012, 0.012, 0.5, 5), toon(0xffffff), 0, 0.25, 0));
-  for (let i = 0; i < 5; i++) {
-    const p = mesh(sph(0.06, 8, 6), toon(i % 2 ? 0xff9fd0 : 0xff6fae), 0, 0.3 + i * 0.07, 0);
-    p.scale.set(1.6 - i * 0.2, 0.7, 0.4);
-    feather.add(p);
-  }
-  feather.position.set(0.5, 0.25, 0.15);
-  feather.rotation.z = -0.5;
-  feather.visible = false;
-  g.add(feather);
-  outer.userData = { body: g.userData.body, feather, cap, inner: g };
-  return outer;
-}
-
-/** The Soggy Biscuit: a very tired ship. */
-export function makeShip() {
-  const g = new THREE.Group();
-  const shape = new THREE.Shape();
-  shape.moveTo(-3.0, 1.0);
-  shape.lineTo(2.7, 1.0);
-  shape.quadraticCurveTo(3.4, 1.2, 3.3, 1.5);
-  shape.quadraticCurveTo(2.9, -0.4, 2.0, -0.6);
-  shape.lineTo(-2.4, -0.6);
-  shape.quadraticCurveTo(-3.1, -0.3, -3.0, 1.0);
-  const hullGeo = sharedGeo('adv-hull', () => {
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.8, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.15, bevelSegments: 2, curveSegments: 10 });
-    geo.translate(0, 0, -0.9);
-    return geo;
-  });
-  const hull = mesh(hullGeo, toon(0x9a6440), 0, 0, 0);
-  hull.receiveShadow = true;
-  g.add(hull);
-  g.add(mesh(boxG(5.9, 0.12, 2.1), toon(0xf3d9a4), -0.1, 0.62, 0.02));
-  // Deck and portholes
-  g.add(mesh(boxG(5.7, 0.08, 1.9), toon(0xc9955f), -0.15, 1.02, 0));
-  for (let i = 0; i < 4; i++) {
-    const ph = mesh(cylG(0.13, 0.13, 0.05, 14), toon(0x2e3b6b), -1.9 + i * 1.2, 0.3, 1.12, false);
-    ph.rotation.x = Math.PI / 2;
-    const rim = mesh(sharedGeo('adv-rim', () => new THREE.TorusGeometry(0.14, 0.03, 6, 14)), toon(COLORS.gold), -1.9 + i * 1.2, 0.3, 1.14, false);
-    g.add(ph, rim);
-  }
-  // A patch on the hull, and another patch on the patch
-  g.add(mesh(boxG(0.5, 0.4, 0.04), toon(0xb98a5a), 1.4, 0.1, 1.13, false));
-  g.add(mesh(boxG(0.22, 0.2, 0.04), toon(0x7a8fb8), 1.5, 0.14, 1.16, false));
-  // Stern cabin
-  g.add(mesh(boxG(1.2, 0.9, 1.5), toon(0xb07a4a), -2.2, 1.5, 0));
-  g.add(mesh(boxG(1.4, 0.12, 1.7), toon(0x7a4a2e), -2.2, 2.0, 0));
-  g.add(mesh(boxG(0.36, 0.3, 0.04), toon(0xffe08a), -2.2, 1.55, 0.77, false));
-  // Mast, sail and flag
-  g.add(mesh(cylG(0.09, 0.12, 4.6, 10), toon(0x7a4a2e), 0.4, 3.2, 0));
-  g.add(mesh(cylG(0.04, 0.04, 2.6, 6), toon(0x7a4a2e), 0.4, 4.6, 0).rotateZ(Math.PI / 2));
-  const sail = mesh(sharedGeo('adv-sail', () => {
-    const geo = new THREE.PlaneGeometry(2.4, 2.3, 6, 6);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getY(i) + 1.15) / 2.3 * Math.PI) * 0.25 + Math.sin(p.getX(i) * 2) * 0.05);
-    geo.computeVertexNormals();
-    return geo;
-  }), toon(0xfff1d6).clone(), 0.4, 3.4, 0.15);
-  sail.material.side = THREE.DoubleSide;
-  sail.material.userData = {};
-  g.add(sail);
-  // Patches and a biscuit emblem on the sail (sailParts: hidden once the sail is gone, scene 2)
-  const sailParts = [sail];
-  sailParts.push(mesh(boxG(0.4, 0.35, 0.02), toon(0xff9fd0), -0.3, 2.7, 0.33, false));
-  sailParts.push(mesh(boxG(0.3, 0.3, 0.02), toon(0x8fd8ff), 1.15, 4.1, 0.3, false));
-  const biscuit = mesh(cylG(0.45, 0.45, 0.04, 20), toon(0xe2b06a), 0.4, 3.5, 0.42, false);
-  biscuit.rotation.x = Math.PI / 2;
-  sailParts.push(biscuit);
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    sailParts.push(mesh(sph(0.04, 6, 4), toon(0x9a6440), 0.4 + Math.cos(a) * 0.24, 3.5 + Math.sin(a) * 0.24, 0.45, false));
-  }
-  g.add(...sailParts.slice(1));
-  g.userData.sailParts = sailParts;
-  const flag = mesh(coneG(0.25, 0.7, 3), toon(0xff5d73), 0.75, 5.55, 0);
-  flag.rotation.z = -Math.PI / 2;
-  flag.scale.set(1, 1, 0.2);
-  g.add(flag);
-  // Crow's nest
-  g.add(mesh(cylG(0.32, 0.26, 0.3, 12), toon(0xa0704a), 0.4, 5.15, 0));
-  // Rigging
-  const rope = toon(0xe8d5a8);
-  for (const [x1, y1, x2, y2] of [[0.4, 5.0, 2.9, 1.2], [0.4, 5.0, -2.7, 2.0]]) {
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    const r = mesh(cylG(0.015, 0.015, len, 4), rope, (x1 + x2) / 2, (y1 + y2) / 2, 0.05, false);
-    r.rotation.z = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2;
-    g.add(r);
   }
   return g;
 }
 
-/** A soft pink sunset cloud. */
-export function makePinkCloud(rand, scale = 1) {
-  const g = new THREE.Group();
-  const n = 4 + Math.floor(rand() * 3);
-  for (let i = 0; i < n; i++) {
-    const p = mesh(sph(0.8 + rand() * 0.6, 12, 8), toon(i % 2 ? 0xffc0d0 : 0xffd6c8), (i - n / 2) * 0.9, rand() * 0.5, rand() * 0.4, false);
-    p.scale.y = 0.6;
-    g.add(p);
-  }
-  g.scale.setScalar(scale);
-  return g;
+/** A tree of candy floss. */
+export function flossTree(s = 1, c = 0xffb3cf, seed = 1) {
+  const g = G(candyPole(0.9, 0.07, 0xfff3df, 0xd98a4a)), R = rand(seed), m = clay(c, { rough: 1, bump: 1.1, scale: 5, glow: 0.45, mottle: 0.2 });
+  g.add(mesh(ball(0.55, 24, 18), m, 0, 1.25, 0, { s: [1, 0.95, 1] })); for (let i = 0; i < 6; i++) { const a = i * 1.05 + R(); g.add(mesh(ball(0.3 + R() * 0.12, 18, 14), m, Math.cos(a) * 0.4, 1.1 + R() * 0.45, Math.sin(a) * 0.36)); }
+  g.scale.setScalar(s); return g;
 }
+export const gumdrop = (r, c) => mesh(turned((v) => [r * Math.cos(v * 1.45) * (v > 0.99 ? 0 : 1), r * 1.1 * Math.sin(v * 1.57)], 12, 28), sugar(c, { bump: 0.7, scale: 30, rough: 0.5 }));
 
-export function makeIsland(color, w, h) {
-  const g = new THREE.Group();
-  const hill = mesh(sharedGeo('adv-hill', () => faceted(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2))), toon(color), 0, 0, 0, false);
-  hill.scale.set(w, h, w * 0.4);
-  g.add(hill);
-  return g;
+/** A pebble beach or icing sugar: many small balls. */
+export const crumbs = (n, x0, x1, z0, z1, { c = 0xd99a5a, s = 0.05, y = 0, seed = 2 } = {}) => { const R = rand(seed); return many(new THREE.DodecahedronGeometry(1, 0), crumb(c), n, () => ({ p: [x0 + R() * (x1 - x0), y, z0 + R() * (z1 - z0)], r: [R() * 6, R() * 6, 0], s: s * (0.5 + R()) })); };
+
+/** Bunting between two points. */
+export function bunting(a, b, n = 12, sag = 0.5) {
+  const p = (k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - Math.sin(k * Math.PI) * sag, a[2] + (b[2] - a[2]) * k], g = G(mesh(rope([p(0), p(0.25), p(0.5), p(0.75), p(1)], 0.012), clay(0xfff3df)));
+  const tri = new THREE.Shape([new THREE.Vector2(-0.12, 0), new THREE.Vector2(0.12, 0), new THREE.Vector2(0, -0.28)]), geo = new THREE.ShapeGeometry(tri), ry = Math.atan2(-(b[2] - a[2]), b[0] - a[0]);
+  g.add(many(geo, clay(0xffffff, { side: THREE.DoubleSide, rough: 0.9 }), n, (i) => ({ p: p((i + 0.5) / n), r: [0, ry, 0], c: SWEETS[i % SWEETS.length] }), { cast: true })); return g;
 }
-
-export function makePalm(color = 0x4a3f7a) {
-  const g = new THREE.Group();
-  const trunk = mesh(cylG(0.08, 0.12, 2.2, 6), toon(color), 0.2, 1.1, 0, false);
-  trunk.rotation.z = -0.2;
-  g.add(trunk);
-  for (let i = 0; i < 5; i++) {
-    const leaf = mesh(sph(0.5, 8, 6), toon(color), 0.4 + Math.cos(i * 1.3) * 0.5, 2.2 + Math.sin(i * 2.1) * 0.1, 0, false);
-    leaf.scale.set(1.4, 0.18, 0.4);
-    leaf.rotation.z = Math.cos(i * 1.3) * 0.6;
-    g.add(leaf);
-  }
-  return g;
-}
-
-export { basic };
+/** A sign that is written again when the language changes: room.relabel() finds them by userData.redraw. */
+export const words = (w, h, keys, o) => sign(w, h, () => keys.map((k) => (typeof k === 'string' ? t(k) : { ...k, text: t(k.key) })), o);
+export const relabel = (s) => s.room.group.traverse((o) => o.userData.redraw?.());
+export { contact };

@@ -76,8 +76,13 @@ export const SPEAKERS = {
   'adv.granny': 'grandma',
   'adv.wob': { type: 'child', pitch: -0.25, rate: 0.05 }, // Wobbles the pudding
   'adv.claw': 'crab', // Clawdia
-  'adv.gig': { type: 'gruff', seed: 'gigglebeard', pitch: 0.15 }, // Captain Gigglebeard
-  'adv.isle': { type: 'gruff', seed: 'bigpudding', pitch: -0.35, rate: -0.15 }, // The Big Pudding
+  'adv.mayor': { type: 'owl', pitch: 0.15, rate: 0.05 },
+  'adv.echo': { type: 'sleepy', pitch: 0.3, rate: 0.2, seed: 'echo' },
+  'adv.digby': { type: 'friendly', pitch: -0.15 },
+  'adv.stan': { type: 'sleepy', seed: 'stan' },
+  'adv.crowd': 'friendly',
+  'adv.mum': { type: 'grandma', pitch: -0.45, rate: -0.1, seed: 'mum' },
+  'adv.flan': { type: 'gruff', seed: 'bigpudding', pitch: -0.2, rate: -0.12 }, // the island
 };
 
 /** { type, pitch, rate, seed } for a speaker id ('narrator' for unknown ids and no id). */

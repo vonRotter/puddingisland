@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import { t, buttonText } from '../../core/i18n.js';
 import { esc } from '../../core/ui.js';
 import { say as speak, voiceOn, isSpeaking, stopVoice } from '../../core/voice.js';
-import { Character } from '../../core/character.js';
-import { skyTexture } from '../../core/world.js';
+import { shakeScale } from '../../core/assist.js';
 import { AdvUI } from './ui.js';
-import { ITEMS, itemIcon, combineResponse } from './items.js';
-import { makeSpoon } from './props.js';
-import { triedPuzzle, triedDuel } from './skip.js';
-import { markTutorial, tipsOn } from '../../core/tutorial.js';
+import { ITEMS, itemIcon } from './items.js';
+import { triedPuzzle } from './skip.js';
+import { U, BREATH, Lens, environment, sky as makeSky, C } from './look.js';
+import { makePip, putSocks } from './puppet.js';
+import { BLOCKS, TALKS, block, runBlock, runTalk } from './script.js';
+import { card, preview } from './contest.js';
+import { NOISES } from './noises.js';
 
 // The point-and-click engine: rooms, hotspots, the pointer, Pip walking, verbs, inventory and a
 // tiny SCUMM-like script runner.
@@ -21,21 +23,20 @@ import { markTutorial, tipsOn } from '../../core/tutorial.js';
 //   yield s.wait(seconds)
 //   const i = yield s.choose([{ text, used }], head)   dialog choice, returns the index
 //   yield s.goRoom('room', 'entry')    wipe to another room
-//   yield* s.lines([['pip', 'k1'], ['grum', 'k2'], (s) => ...])
-// Instant helpers: s.flag/setFlag, s.has/give/drop, s.face, s.tween, s.sfx, s.float, s.hint.
+// Instant helpers: s.flag/setFlag, s.has/give/drop, s.face, s.tween, s.sfx, s.float, s.hint, s.loud, s.shot.
+// Most scripts are written as plain lines in story1.js ... (see script.js); a thing in a room finds its lines by name.
 //
-// Rooms are data (see rooms.js): build(s, group) makes the diorama and returns props; walk is a
-// list of rectangles [x0, z0, x1, z1]; hotspots have a name, a hit box, a stand point and
-// handlers per verb. Saving: game.roster.progress.adventure = { room, inventory, flags, ... }.
-//
-// Scenes: save.scene is the scene being played (1, 2, ...); save.done / save.done2 mark scenes
-// finished. When scene 1 is done, the title card's Continue starts the next scene through
-// `scenes[n].start(engine)` (see scene2.js). Say/choice vars may be functions, so text built from
-// other strings (a to-do list) is rebuilt in the right language after a language switch.
+// Rooms are data (room1.js ...): build(s, group) makes the place and returns props; walk is a list of rectangles
+// [x0, z0, x1, z1]; hotspots have an id, a hit box, a stand point, and handlers only where the lines are not enough.
+// light: { sky, sun, hemi, fog, lens } is how it looks. Saving: game.roster.progress.adventure = { scene, room, inventory,
+// flags, acts, sets, ... }; save.scene is the chapter (1 to 5), save.done / done2 ... the chapters behind Pip.
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2; // (1: the first story, about a pirate; it starts over)
 const PIP_SPEED = 3.3;
 const PIP_SCALE = 0.9;
+
+/** The colour of each speaker's bubble. */
+const CSS = { grum: '#6a48b4', gull: '#4a8fc8', granny: '#d9527a', mayor: '#c98520', wob: '#e85f86', stan: '#7a7888', echo: '#9a5a3a', claw: '#d9432a', digby: '#6b5868', flan: '#c9772e', mum: '#8a3f6a', crowd: '#3a8f84' };
 
 const _ray = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
@@ -63,7 +64,7 @@ const SET = {
 };
 
 export function freshSave(room) {
-  return { v: SAVE_VERSION, scene: 1, room, inventory: ['spoon'], flags: {}, comebacks: [], pos: null, done: false };
+  return { v: SAVE_VERSION, scene: 1, room, inventory: ['parcel', 'pen', 'spoon', 'book'], flags: {}, acts: { face: [], noise: [], hat: [] }, sets: {}, pos: null, done: false };
 }
 
 /** t() with vars that may be functions (evaluated now, in the current language). */
@@ -77,18 +78,20 @@ function tv(key, vars) {
 const isIter = (x) => x && typeof x.next === 'function';
 
 export class AdventureEngine {
-  constructor(host, { rooms, start, intro, scenes = {} }) {
+  constructor(host, { rooms, start, chapters = {} }) {
+    this.V3 = THREE.Vector3;
     this.host = host;
     this.game = host.game;
     this.rooms = rooms;
     this.startRoom = start;
-    this.introScript = intro;
-    this.scenes = scenes;
+    this.chapters = chapters;
+    this.lens = new Lens();
+    this.view = { x: 0, y: 0, z: 1, fx: 0, k: 1 };
     this.ui = new AdvUI(this.game);
     this.mode = 'title';
     this.time = 0;
     this.tweens = [];
-    this.attached = [];
+    this.quake = 0;
     this.hover = { hs: null, slot: -1 };
     this.held = null;
     this.pending = null;
@@ -106,7 +109,8 @@ export class AdventureEngine {
     this.save = this.hasSave ? JSON.parse(JSON.stringify(saved)) : freshSave(start);
     this.save.flags ||= {};
     this.save.inventory ||= [];
-    this.save.comebacks ||= [];
+    this.save.acts ||= { face: [], noise: [], hat: [] };
+    this.save.sets ||= {};
     this.save.scene ||= 1;
 
     this.makePip();
@@ -118,37 +122,30 @@ export class AdventureEngine {
   // ---------- Pip ----------
 
   makePip() {
-    const p = this.host.players[0];
-    const color = p ? p.color : 0x4cc9f0;
-    this.pipChar = new Character(color, { hat: p ? p.hat : 0 });
+    this.pipChar = makePip(this.host.players[0]?.color ?? 0xffc93c);
     this.pip = this.pipChar.group;
     this.pip.scale.setScalar(PIP_SCALE);
-    // The wooden pirate spoon, held at the side
-    const spoon = makeSpoon();
-    spoon.scale.setScalar(0.75);
-    spoon.position.set(0.5, 0.42, 0.12);
-    spoon.rotation.set(0.2, 0, -0.35);
-    this.pipChar.pivot.add(spoon);
-    this.pipSpoon = spoon;
-    // Things sitting on Pip's head (the seagull) go here, above the hat
-    this.headSlot = new THREE.Group();
-    const hatH = new THREE.Box3().setFromObject(this.pipChar.hat).getSize(_v).y;
-    this.headSlot.position.y = this.pipChar.hatSlot.position.y + (this.pipChar.hat.children.length ? Math.max(0.1, hatH - 0.12) : -0.05);
-    this.pipChar.pivot.add(this.headSlot);
     this.host.scene.add(this.pip);
-    this.pipChar.faceSide(1);
+    this.pipChar.turn(1);
   }
 
-  /** Top of Pip's head (with hat and passengers) in world space. */
-  pipHead(out = new THREE.Vector3()) {
-    const extra = this.headSlot.children.length ? 0.55 : 0;
-    return this.headSlot.localToWorld(out.set(0, 0.25 + extra, 0));
+  /** Top of Pip's head in world space. */
+  pipHead(out = new THREE.Vector3()) { return this.pipChar.head.localToWorld(out.set(0, this.hat ? 0.45 : 0.15, 0)); }
+
+  /** Put a hat on Pip instead of the cap (null: the cap again). */
+  wear(obj) {
+    this.hat?.parent?.remove(this.hat);
+    this.hat = obj;
+    this.pipChar.cap.visible = !obj && !this.flag('capless');
+    if (obj) { obj.position.y -= 0.06; this.pipChar.head.add(obj); }
   }
 
-  /** Put something on Pip's head (removed again when the room unloads). */
-  attachToHead(obj) {
-    this.headSlot.add(obj);
-    if (!this.attached.includes(obj)) this.attached.push(obj);
+  endContest() {
+    this.contestOn = null;
+    this.contestHide = false;
+    this.ui.setContest(null);
+    this.wear(null);
+    this.pipChar.mood('calm');
   }
 
   // ---------- rooms ----------
@@ -160,32 +157,37 @@ export class AdventureEngine {
     this.host.scene.add(group);
     this.room = { id, def, group, props: {}, time: 0 };
     this.save.room = id;
-    this.camDY = 0;
-    const sky = typeof def.sky === 'function' ? def.sky(this) : def.sky;
-    if (sky) {
-      this.host.scene.background?.dispose?.();
-      this.host.scene.background = skyTexture(sky[0], sky[1]);
-    }
-    def.lights?.(this, this.host.lights);
+    this.view.k = 1; this.focusOn = null; this.fixedShot = null; this.otherSpoke = null;
+    U.shake.value = 0;
+    this.light(typeof def.light === 'function' ? def.light(this) : def.light, group);
     this.room.props = def.build(this, group) || {};
     this.actors = {
-      pip: { name: 'adv.who.pip', css: this.host.players[0]?.css || '#4cc9f0', head: (v) => this.pipHead(v) },
+      pip: { name: 'who.pip', css: '#d98a1c', head: (v) => this.pipHead(v), puppet: this.pipChar },
       narr: { narrator: true },
-      ...(def.actors?.(this, this.room.props) || {}),
+      note: { kind: 'note', voice: 'note', head: (v) => this.pipHead(v) },
     };
+    for (const [id, a] of Object.entries(def.actors?.(this, this.room.props) || {})) {
+      this.actors[id] = { name: `who.${id}`, voice: id, css: CSS[id] || '#8a5bd0', ...a };
+      if (a.puppet) this.actors[id].head ||= (v) => a.puppet.head.localToWorld(v.set(0, 0.2, 0));
+    }
+    this.pipChar.mood('calm');
+    if (this.flag('socks')) putSocks(this.pipChar);
+    this.pipChar.cap.visible = !this.flag('capless');
+    this.wear(null);
     const at = entry ? def.entries[entry] : null;
     const pos = at ? [at.x, at.z] : this.save.pos || [def.entries.start.x, def.entries.start.z];
     const [x, z] = this.clampWalk(pos[0], pos[1]);
     this.pip.position.set(x, 0, z);
-    this.pipChar.faceSide(at?.face ?? 1);
+    this.pipChar.turn(at?.face ?? 1);
     this.walker = null;
     this.pending = null;
+    this.followPip(0, true);
     this.frame();
+    def.enter?.(this, this.room.props);
   }
 
   unloadRoom() {
     if (!this.room) return;
-    for (const o of this.attached) o.parent?.remove(o);
     const disposeTree = (root) => root.traverse((o) => {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
       const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
@@ -195,27 +197,64 @@ export class AdventureEngine {
         m.dispose();
       }
     });
-    for (const o of this.attached) disposeTree(o);
-    this.attached = [];
     this.host.scene.remove(this.room.group);
     disposeTree(this.room.group);
     this.tweens = [];
     this.room = null;
   }
 
+  /** The light of a room. l: { sky: {...look.js sky()}, sun: [colour, strength, [x,y,z]], hemi: [sky, ground, strength], env, fog: [colour, near, far], lens: {y, band, blur, dark, glow, tint} }. */
+  light(l, group) {
+    const { scene, lights } = this.host;
+    scene.environment = environment(this.game.renderer);
+    scene.environmentIntensity = l.env ?? 0.5;
+    scene.background = C(l.back ?? 0x000000);
+    if (l.sky) group.add(makeSky(l.sky));
+    scene.fog = l.fog ? new THREE.Fog(...l.fog) : null;
+    const [c, k, at] = l.sun;
+    lights.sun.color.set(c); lights.sun.intensity = k;
+    lights.sun.position.set(...at).normalize().multiplyScalar(26);
+    lights.sun.shadow.radius = l.soft ?? 5;
+    const [a, b, h] = l.hemi;
+    lights.hemi.color.set(a); lights.hemi.groundColor.set(b); lights.hemi.intensity = h;
+    const n = l.lens || {};
+    Object.assign(this.lens.focus, { y: n.y ?? 0.45, band: n.band ?? 0.2, blur: n.blur ?? 0.9 });
+    Object.assign(this.lens.grade, { dark: n.dark ?? 0.32, glow: n.glow ?? 0.45, tint: C(n.tint ?? 0xffffff) });
+  }
+
+  /** Point the camera yourself (x, how near); null: follow Pip again. */
+  shot(x, z = 1) { this.fixedShot = x === null ? null : { x, z }; }
+
+  /** The camera goes along with Pip, and comes closer when two people talk. */
+  followPip(dt, now = false) {
+    const c = this.room.def.camera, v = this.view, [a, b] = c.range || [c.x ?? 0, c.x ?? 0], clampX = (x, m = 0) => Math.min(b + m, Math.max(a - m, x));
+    let x = clampX(this.pip.position.x), k = 1, y = 0;
+    if (this.fixedShot) { x = this.fixedShot.x; k = this.fixedShot.z; } else if (this.contestOn) {
+      const o = this.actors[this.contestActor()]?.puppet?.group.position.x ?? this.pip.position.x;
+      x = (this.pip.position.x + o) / 2; k = c.near ?? 1.75; y = -0.35;
+    } else if (this.mode === 'script' && this.otherSpoke && this.room.def.close !== false) {
+      const o = this.otherSpoke.puppet?.group;
+      if (o) { const d = Math.abs(o.position.x - this.pip.position.x); if (d < 5) { x = (this.pip.position.x + o.position.x) / 2; k = Math.min(c.near ?? 1.55, Math.max(1, (c.viewW * 0.62) / (d + 2.2))); y = -0.1; } }
+    }
+    if (this.script?.cmd?.type === 'choose') y -= 0.45;
+    const e = now ? 1 : 1 - Math.exp(-dt * (this.mode === 'script' ? 2.6 : 3.4));
+    v.x += (x - v.x) * e; v.k += (k - v.k) * e; v.y += (y - v.y) * e;
+    this.frame();
+  }
+  contestActor() { return this.contestOn; }
+
   /** Camera framing for the room (also on resize). */
   frame() {
     if (!this.room) return;
-    const cam = this.host.camera;
-    const c = this.room.def.camera;
+    const cam = this.host.camera, c = this.room.def.camera, v = this.view;
     cam.fov = c.fov || 30;
-    cam.updateProjectionMatrix();
-    const dist = this.host.fitDistance(c.viewW, c.viewH || c.viewW * 0.5);
+    const dist = this.host.fitDistance(c.viewW, c.viewH || c.viewW * 0.5) / v.k;
     const pitch = c.pitch ?? 0.15;
-    const x = this.camX ?? c.x ?? 0;
-    const ly = c.lookY + (this.camDY || 0); // camDY: a room may nudge the camera (the ship rising)
-    cam.position.set(x, ly + Math.sin(pitch) * dist, Math.cos(pitch) * dist);
-    cam.lookAt(x, ly, 0);
+    const ly = (c.lookY + (v.k - 1) * ((c.faceY ?? 1.0) - c.lookY) * 1.1) + v.y;
+    const q = this.quake * shakeScale(), sx = Math.sin(this.time * 47) * q * 0.07, sy = Math.cos(this.time * 53) * q * 0.07;
+    cam.position.set(v.x + sx, ly + Math.sin(pitch) * dist + sy, Math.cos(pitch) * dist + (c.z ?? 0));
+    cam.lookAt(v.x + sx * 0.5, ly + sy, c.z ?? 0);
+    cam.updateProjectionMatrix();
   }
 
   // ---------- walking ----------
@@ -291,11 +330,12 @@ export class AdventureEngine {
         p.x += (dx / d) * step;
         p.z += (dz / d) * step;
         moving = 1;
-        if (Math.abs(dx) > 0.05) this.pipChar.faceSide(Math.sign(dx));
+        if (Math.abs(dx) > 0.05) this.pipChar.turn(Math.sign(dx));
       }
       if (!this.walker) this.arrived();
     }
     this.pipChar.update(dt, { moving });
+    if (moving) this.footstep(dt);
   }
 
   arrived() {
@@ -314,11 +354,11 @@ export class AdventureEngine {
   selfHotspot() {
     // Pip can be looked at and used with items like any other hotspot.
     const def = this.room.def.self || {};
-    return [{ id: 'pip', name: def.name || 'adv.who.pip', kind: 'self', anchor: () => this.pip, box: [0, 0.6, 0, 0.9, 1.3, 0.8], priority: -1, ...def }];
+    return [{ id: 'pip', name: def.name || 'who.pip', kind: 'self', anchor: () => this.pip, box: [0, 0.6, 0, 0.9, 1.3, 0.8], priority: -1, ...def }];
   }
 
   hsName(h) {
-    return typeof h.name === 'function' ? h.name(this) : t(h.name);
+    return typeof h.name === 'function' ? h.name(this) : t(h.name || `${this.room.def.pre}.${h.id}`);
   }
 
   hsBox(h, out = _box) {
@@ -422,7 +462,56 @@ export class AdventureEngine {
     this.game.roster.save();
   }
 
-  itemName(id) { return t(ITEMS[id]?.name || id); }
+  itemName(id) { return t(`item.${id}`); }
+
+  /** Add to a collection (theories, numbers read ...); true when it is new. */
+  collect(set, id) {
+    const l = (this.save.sets[set] ||= []);
+    if (l.includes(id)) return false;
+    l.push(id); this.persist();
+    return true;
+  }
+
+  /** Pip learns a face, a noise, or a hat for the contest. */
+  learn(kind, id) {
+    const l = (this.save.acts[kind] ||= []);
+    if (l.includes(id)) return;
+    l.push(id); this.persist();
+    this.sfx('star');
+    this.ui.note(t(`act.new.${kind}`, { x: t(`act.${kind}.${id}`) }));
+  }
+
+  /** Somebody was loud. Everything wobbles, and everybody looks. */
+  loud(k = 1) {
+    U.shake.value = Math.max(U.shake.value, k); this.quake = Math.max(this.quake, k);
+    this.sfx(k > 1.2 ? 'rumble' : 'thump');
+    for (const a of Object.values(this.actors)) if (a.puppet && a.puppet !== this.pipChar) { a.puppet.mood('shock', false); a.puppet.hop(0.6); a.puppet.calmIn = 1.3; }
+    this.room.def.loud?.(this, k); // (a room may do more)
+  }
+
+  noise(id) { NOISES[id]?.(this.game.audio); this.ui.float(t(`act.sound.${id}`), ...this.headXY()); }
+  headXY() { const p = this.toScreen(this.pipHead()); return p ? [p.x, p.y] : [innerWidth / 2, innerHeight / 2]; }
+  footstep(dt) { if ((this.stepT = (this.stepT || 0) - dt) < 0) { this.stepT = 0.29; if (!this.flag('socks')) this.sfx('step'); } }
+
+  /** On to chapter n: a card, and then the first room of it. */
+  *nextChapter(n) {
+    const was = n - 1;
+    this.save[was === 1 ? 'done' : `done${was}`] = true;
+    this.save.scene = n;
+    this.host.tellHome(was);
+    yield* this.chapterCard(n);
+  }
+  *chapterCard(n) {
+    this.game.audio.play('fanfare');
+    this.ui.showChapter(t('adv.chapter', { n }), t(`adv.scene${n}`));
+    speak(`${t('adv.chapter', { n })}. ${t(`adv.scene${n}`)}`, 'narrator');
+    const ch = this.chapters[n];
+    this.loadRoom(ch.room, ch.entry || 'start');
+    this.persist();
+    yield { type: 'card' };
+    this.ui.showChapter(null);
+    yield* runBlock(this, `chapter${n}`);
+  }
 
   // ---------- commands for scripts ----------
 
@@ -451,16 +540,15 @@ export class AdventureEngine {
   }
 
   face(who, dir) {
-    if (who === 'pip') { if (dir === 0) this.pipChar.targetYaw = 0; else this.pipChar.faceSide(dir); }
-    else this.actors[who]?.face?.(dir);
+    if (dir !== undefined) this.actors[who]?.puppet?.turn(dir);
   }
 
   /** Pip turns toward a hotspot (or its own `face` direction). */
   faceHotspot(h) {
     if (h.kind === 'self') return;
-    if (h.face === 0) { this.pipChar.targetYaw = 0; return; }
+    if (h.face === 0) { this.pipChar.turn(0); return; }
     const dir = h.face ?? Math.sign(this.hsCenterX(h) - this.pip.position.x);
-    this.pipChar.faceSide(dir || 1);
+    this.pipChar.turn(dir || 1);
   }
 
   /** Animate numbers on an object: { x, y, z, rx, ry, rz, s, sx, sy, sz }. Returns the duration. */
@@ -486,7 +574,7 @@ export class AdventureEngine {
   /** Little text that floats up from a world point (giggles, squeaks). */
   float(text, pos) {
     const p = this.toScreen(pos);
-    if (p) this.ui.float(text, p.x, p.y);
+    if (p) this.ui.float(t(text), p.x, p.y);
   }
 
   /** A help caption that stays for a while (or until the next narrator line). */
@@ -499,24 +587,7 @@ export class AdventureEngine {
   sfx(name) {
     const a = this.game.audio;
     if (!a.ctx || a.muted) return;
-    const r = 1 + (Math.random() - 0.5) * 0.1;
-    switch (name) {
-      case 'squeak': a.tone(1300 * r, 0.12, { type: 'sine', vol: 0.12, slide: 1.5 }); a.tone(1500 * r, 0.1, { type: 'sine', vol: 0.1, slide: 0.8, delay: 0.12 }); break;
-      case 'giggle': for (let i = 0; i < 4; i++) a.tone((620 + i * 40) * r, 0.08, { type: 'triangle', vol: 0.08, slide: 1.3, delay: i * 0.12 }); break;
-      case 'bigGiggle': for (let i = 0; i < 9; i++) a.tone((520 + (i % 3) * 90) * r, 0.09, { type: 'triangle', vol: 0.1, slide: 1.4, delay: i * 0.1 }); break;
-      case 'mine': a.tone(900 * r, 0.16, { type: 'square', vol: 0.05, slide: 0.7 }); a.tone(700 * r, 0.2, { type: 'square', vol: 0.05, slide: 0.6, delay: 0.12 }); break;
-      case 'gurgle': for (let i = 0; i < 5; i++) a.tone((180 - i * 18) * r, 0.14, { type: 'sine', vol: 0.18, slide: 1.8, delay: i * 0.13 }); break;
-      case 'splash': a.noise(0.5, { vol: 0.25, freq: 800, q: 0.6, type: 'lowpass' }); a.tone(220, 0.25, { type: 'sine', vol: 0.12, slide: 0.4 }); break;
-      case 'tickle': a.noise(0.12, { vol: 0.08, freq: 4000, q: 2 }); a.tone(1200 * r, 0.06, { type: 'sine', vol: 0.06, slide: 1.6, delay: 0.05 }); break;
-      case 'lid': a.tone(240, 0.12, { type: 'triangle', vol: 0.18, slide: 1.6 }); a.noise(0.08, { vol: 0.12, freq: 900 }); break;
-      case 'knock': a.tone(150, 0.06, { type: 'triangle', vol: 0.25 }); a.tone(150, 0.06, { type: 'triangle', vol: 0.25, delay: 0.16 }); break;
-      case 'bloop': a.tone(260 * r, 0.16, { type: 'sine', vol: 0.22, slide: 2.4 }); a.tone(520 * r, 0.12, { type: 'sine', vol: 0.14, slide: 1.6, delay: 0.14 }); break;
-      case 'snip': a.noise(0.05, { vol: 0.18, freq: 5200, q: 3 }); a.noise(0.05, { vol: 0.18, freq: 6000, q: 3, delay: 0.09 }); break;
-      case 'clack': a.tone(1700 * r, 0.03, { type: 'square', vol: 0.04 }); a.tone(1500 * r, 0.03, { type: 'square', vol: 0.04, delay: 0.08 }); break;
-      case 'creak': a.tone(120 * r, 0.45, { type: 'sawtooth', vol: 0.04, slide: 1.4 }); break;
-      case 'flap': for (let i = 0; i < 3; i++) a.noise(0.07, { vol: 0.1, freq: 700, q: 0.8, delay: i * 0.11 }); break;
-      default: a.play(name);
-    }
+    if (NOISES[name]) NOISES[name](a); else a.play(name);
   }
 
   isTalking(who) { return this.bubbleCmd?.who === who && !this.bubbleCmd.finished; }
@@ -532,7 +603,7 @@ export class AdventureEngine {
   /** A handler (string key, list of lines, or script) as an iterator. */
   toIter(h, ctx) {
     if (!h) return null;
-    if (typeof h === 'string') return this.lines([['pip', h]]);
+    if (typeof h === 'string') return TALKS.has(h) ? runTalk(this, h) : BLOCKS.has(h) ? runBlock(this, h) : this.lines([['pip', h]]);
     if (Array.isArray(h)) return this.lines(h);
     if (typeof h === 'function') {
       const r = h.call(null, this, ctx);
@@ -548,7 +619,7 @@ export class AdventureEngine {
   run(h, ctx = {}) {
     const it = this.toIter(h, ctx);
     if (!it) return;
-    if (this.script) this.clearDuel(); // a script replaced mid-duel never cleans up after itself
+    if (this.contestOn) this.endContest(); // (a script replaced in the middle of a contest)
     this.pending = null;
     this.script = { it, cmd: null };
     this.mode = 'script';
@@ -571,17 +642,12 @@ export class AdventureEngine {
     }
   }
 
-  /** Hide Tickle Fencing's giggle meters. */
-  clearDuel() {
-    this.ui.setMeters(null);
-    this.duelMeters = null;
-  }
-
   endScript() {
     this.script = null;
     this.hideSpeech();
     this.ui.setChoices(null);
-    this.clearDuel();
+    this.otherSpoke = null;
+    if (this.contestOn) this.endContest();
     if (this.mode === 'script') this.mode = 'play';
     this.persist();
   }
@@ -596,10 +662,14 @@ export class AdventureEngine {
         break;
       case 'wait': if (!(cmd.sec > 0)) cmd.done = true; break;
       case 'choose': {
+        const auto = this.autoPick && cmd.options.findIndex((o) => this.autoPick[0] && o.text.endsWith(`.o.${this.autoPick[0]}`));
+        if (this.autoPick && auto >= 0) { this.autoPick.shift(); cmd.done = true; cmd.result = auto; break; }
         cmd.index = Math.max(0, cmd.options.findIndex((o) => !o.used));
         if (cmd.options.every((o) => o.used)) cmd.index = 0;
         break;
       }
+      case 'card': break;
+      case 'contest': this.contestHide = false; this.mouse.left = false; break;
       case 'room':
         this.game.audio.play('whoosh');
         this.game.ui.wipe(() => {
@@ -610,16 +680,17 @@ export class AdventureEngine {
       case 'end':
         this.mode = 'end';
         this.hideSpeech();
-        this.ui.showTbc(t(this.save.scene >= 3 ? 'adv.theEnd' : 'adv.tbc'), t(this.save.scene >= 2 ? `adv.tbcSub${this.save.scene}` : 'adv.tbcSub'));
+        this.ui.showTbc(t('adv.theEnd'), t('adv.tbcSub'));
         this.game.audio.play('fanfare');
-        speak(t(this.save.scene >= 3 ? 'adv.theEnd' : 'adv.tbc'), 'narrator');
+        speak(t('adv.theEnd'), 'narrator');
         break;
       default: cmd.done = true;
     }
   }
 
   finishCmd(cmd) {
-    if (cmd.type === 'say' && !cmd.hold) this.hideSpeech();
+    if (cmd.type === 'say' && !cmd.hold) { this.hideSpeech(); const p = this.actors[cmd.who]?.puppet; if (p && cmd.mood) p.mood(p.base); }
+    if (cmd.type === 'contest') this.ui.setContest(null);
     if (cmd.type === 'choose') { this.ui.setChoices(null); this.hideSpeech(); }
   }
 
@@ -637,8 +708,10 @@ export class AdventureEngine {
       case 'wait': return cmd.t >= cmd.sec;
       case 'choose': return this.updateChoose(cmd, inp);
       case 'room': return !!cmd.ready;
+      case 'card': return cmd.t > 5 || (cmd.t > 1.2 && (inp.a || inp.click));
+      case 'contest': return this.updateContest(cmd, inp);
       case 'end':
-        if (cmd.t > 3.6 && !cmd.finished) { cmd.finished = true; this.host.completeScene(this.save.scene); }
+        if (cmd.t > 3.6 && !cmd.finished) { cmd.finished = true; this.host.completeStory(); }
         return false;
       default: return true;
     }
@@ -649,6 +722,11 @@ export class AdventureEngine {
   startSay(cmd) {
     const id = this.actors[cmd.who] ? cmd.who : 'pip';
     const actor = this.actors[id];
+    if (actor.puppet) {
+      if (cmd.mood) actor.puppet.mood(cmd.mood, false);
+      actor.puppet.say(true);
+      if (id !== 'pip') this.otherSpoke = actor;
+    }
     const text = tv(cmd.key, cmd.vars);
     cmd.text = text;
     const chars = text.length;
@@ -665,11 +743,11 @@ export class AdventureEngine {
     }
     if (actor.sfx) this.sfx(actor.sfx);
     // notes and the narrator in the narrator's voice; everyone else by id (voices.js: 'adv.pip', 'adv.claw', ...)
-    speak(text, actor.narrator || actor.kind === 'note' ? 'narrator' : `adv.${actor.voice || id}`);
+    speak(text.replace(/[*_]/g, ''), actor.narrator || actor.kind === 'note' ? 'narrator' : `adv.${actor.voice || id}`);
   }
 
   hideSpeech(keepVoice = false) {
-    if (this.bubbleCmd) this.bubbleCmd.finished = true;
+    if (this.bubbleCmd) { this.bubbleCmd.finished = true; this.actors[this.bubbleCmd.who]?.puppet?.say(false); }
     this.bubbleCmd = null;
     this.ui.hideBubble();
     if (this.helpTimer <= 0) this.ui.hideCaption();
@@ -710,6 +788,27 @@ export class AdventureEngine {
     return false;
   }
 
+  // ---------- the contest ----------
+
+  /** Up and down between face, noise, hat, and Go; left and right through what Pip knows. */
+  updateContest(cmd, inp) {
+    const rows = Object.keys(cmd.lists), n = rows.length + 2;
+    const step = (i, d) => { const k = rows[i], l = cmd.lists[k]; cmd.pick[k] = l[(l.indexOf(cmd.pick[k]) + d + l.length) % l.length]; this.game.audio.play('select'); preview(this, cmd, k); };
+    if (inp.sy) { cmd.index = (cmd.index - inp.sy + n) % n; this.game.audio.play('select'); }
+    if (inp.sx && cmd.index < rows.length) step(cmd.index, inp.sx);
+    let go = inp.a && cmd.t > 0.25;
+    if (this.mouse.active && (inp.click || this.mouse.moved)) {
+      const hit = this.ui.contestAt(this.pointer.x, this.pointer.y);
+      if (hit) { cmd.index = hit.row; if (inp.click) { if (hit.d) step(hit.row, hit.d); else go = true; } } else if (inp.click) go = false;
+    }
+    this.ui.setContest(card(this, cmd));
+    if (go) {
+      if (cmd.index < rows.length) { cmd.index++; this.game.audio.play('select'); } else if (cmd.index === rows.length) { cmd.result = cmd.pick; return true; } else { cmd.result = null; return true; }
+    }
+    if (inp.back || inp.c) { cmd.result = null; return true; }
+    return false;
+  }
+
   // ---------- the player's actions ----------
 
   interact(h, verb, item) {
@@ -734,53 +833,42 @@ export class AdventureEngine {
     if (this.lastGeneric) triedPuzzle(this); // a thing used where it does nothing: a try (Help me play, skip.js)
   }
 
-  /** A wrong comeback in a duel (duel.js): a try; a skip makes the opponent give up. */
-  triedDuel(opponent) { triedDuel(this, opponent); }
-
+  /** The lines or script for a verb (or a thing from the bag) on something: its own, the room's, the thing's, or anybody's. */
   handlerFor(h, verb, item) {
+    const id = `${this.room.def.pre}.${h.id}`, play = (k) => (block(this, k) ? (s) => runBlock(s, k) : null);
     if (item) {
-      const u = h.useItem?.[item] ?? h.useItem?.any ?? ITEMS[item]?.useOn;
+      const u = h.useItem?.[item];
       if (u) return u;
-      this.lastGeneric = true;
-      return this.generic('useOn', { i: this.itemName(item) });
+      const own = play(`${id}.${item}`) || play(`${h.id}.${item}`);
+      if (own) return own;
+      this.lastGeneric = !['parcel', 'pen', 'book'].includes(item);
+      return play(`gen.${h.kind === 'person' ? 'person.' : ''}${item}`) || play(`gen.${item}`) || play('gen.useOn');
     }
-    if (verb === 'go' && !h.go && h.to) return (s) => s.goRoom(h.to, h.entry);
-    return h[verb] || this.generic(verb === 'go' ? 'use' : verb);
+    if (h[verb]) return h[verb];
+    if (verb === 'talk' && TALKS.has(id)) return id;
+    const own = play(`${id}.${verb}`);
+    if (own) return own;
+    if (verb === 'go' && h.to) return (s) => s.goRoom(h.to, h.entry);
+    return play(`gen.${verb === 'go' ? 'use' : verb}`);
   }
 
-  /** A random generic line for a verb ("I don't think the duck wants to go there."). */
-  generic(verb, vars) {
-    const counts = { look: 3, take: 3, use: 3, talk: 2, useOn: 5 };
-    const n = counts[verb] || 3;
-    this.genericTurn = ((this.genericTurn || 0) + 1 + Math.floor(Math.random() * 2)) % 60;
-    return [['pip', `adv.gen.${verb in counts ? verb : 'use'}.${1 + (this.genericTurn % n)}`, vars]];
-  }
+  lookItem(id) { this.run(ITEMS[id]?.look || ((s) => runBlock(s, `item.${id}.look`))); }
 
-  lookItem(id) {
-    this.run(ITEMS[id]?.look || this.generic('look'));
-  }
+  combineKey(a, b) { return [`item.${a}+${b}`, `item.${b}+${a}`].find((x) => block(this, x)); }
+  combineScript(a, b) { return runBlock(this, this.combineKey(a, b) || 'gen.combine'); }
 
   combineItems(a, b) {
     this.held = null;
-    const r = combineResponse(a, b);
-    this.run(r || [['pip', 'adv.gen.combine', { a: this.itemName(a), b: this.itemName(b) }]]);
-    if (!r) triedPuzzle(this); // two things that do not go together: a try (Help me play, skip.js)
+    const k = this.combineKey(a, b);
+    this.run((s) => s.combineScript(a, b));
+    if (!k) triedPuzzle(this); // two things that do not go together: a try (Help me play, skip.js)
   }
 
   // ---------- title card ----------
 
-  /** The scene Continue leads to: the next one once the saved scene is finished and it exists. */
-  nextScene() {
-    const n = this.save.scene || 1;
-    const finished = n === 1 ? this.save.done : this.save[`done${n}`];
-    return finished && this.scenes[n + 1] ? n + 1 : n;
-  }
-
   titleSub() {
-    if (!this.hasSave) return t('adv.scene1');
-    const n = this.nextScene();
-    if (n >= 2 && this.save[`done${n}`]) return t(`adv.done${n}`);
-    return t(`adv.scene${n}`);
+    if (!this.hasSave) return t('adv.tag');
+    return this.save.done5 ? t('adv.doneAll') : `${t('adv.chapter', { n: this.save.scene })}: ${t(`adv.scene${this.save.scene}`)}`;
   }
 
   showTitle() {
@@ -821,47 +909,21 @@ export class AdventureEngine {
     const choice = c.options[c.index].id;
     if (choice === 'continue') {
       this.mode = 'play';
-      const next = this.nextScene();
-      if (next !== (this.save.scene || 1)) {
-        // Scene 1 is done: on to scene 2.
-        this.scenes[next].start(this);
-        return;
-      }
       this.hint('adv.loaded', 3);
       this.persist();
     } else {
       this.save = freshSave(this.startRoom);
+      this.host.scene.remove(this.pip);
+      this.makePip();
       this.mode = 'play';
-      this.loadRoom(this.startRoom, 'intro');
-      this.persist();
-      if (this.introScript) this.askIntro();
+      this.run((x) => x.chapterCard(1));
     }
-  }
-
-  /**
-   * Pip's hello and the help line are the game's intro (a tutorial, core/tutorial.js): its first card asks
-   * "Show me how" or "I know how to play". Skipped: Pip is already standing on the dock and the help line is
-   * left out (nothing in the story waits for it). Seen before (a New game): the intro again, unless tutorials are off.
-   */
-  async askIntro() {
-    this.mode = 'script'; // (nothing to click until it is answered)
-    const ans = await this.game.askTutorial({ id: 'adventure', title: t('game.adventure'), players: this.host.players });
-    if (this.game.current !== this.host) return;
-    if (ans === 'show' || (ans === 'seen' && tipsOn(this.game, this.host.players))) {
-      if (ans === 'show') markTutorial(this.game, this.host.players, 'adventure');
-      this.run(this.introScript);
-      return;
-    }
-    if (ans === 'skip') markTutorial(this.game, this.host.players, 'adventure', true);
-    this.mode = 'play';
-    this.pip.position.set(-2.3, 0, 0.4);
-    this.face?.('pip', 1);
   }
 
   // ---------- inventory ----------
 
   invItems() {
-    return this.save.inventory.map((id) => ({ id, name: this.itemName(id), icon: itemIcon(this.game.renderer, id) }));
+    return this.save.inventory.map((id) => ({ id, name: this.itemName(id), icon: itemIcon(this.game.renderer, id, this) }));
   }
 
   updateInv(inp) {
@@ -1005,7 +1067,15 @@ export class AdventureEngine {
 
     this.updateWalker(dt);
     this.updateTweens(dt);
+    U.time.value += dt; U.breath.value = Math.sin((U.time.value / BREATH) * Math.PI * 2) * (this.room?.def.breath ?? 1);
+    U.shake.value *= Math.exp(-dt * 1.5); this.quake *= Math.exp(-dt * 2.6);
+    for (const a of Object.values(this.actors || {})) {
+      const p = a.puppet; if (!p || p === this.pipChar) continue;
+      if (p.calmIn > 0 && (p.calmIn -= dt) <= 0) p.mood(p.base);
+      p.update(dt);
+    }
     this.room?.def.update?.(this, dt, this.room.props);
+    if (this.room) this.followPip(dt);
     this.placeBubble();
     this.renderHud();
   }
@@ -1013,12 +1083,12 @@ export class AdventureEngine {
   renderHud() {
     const ui = this.ui;
     const mode = this.mode;
-    const showPointer = mode === 'play' || mode === 'inv' || (mode === 'script' && this.script?.cmd?.type === 'choose' && this.mouse.active) || (mode === 'title' && this.mouse.active);
+    const showPointer = mode === 'play' || mode === 'inv' || (mode === 'script' && ['choose', 'contest'].includes(this.script?.cmd?.type) && this.mouse.active) || (mode === 'title' && this.mouse.active);
     const hot = mode === 'play' && (this.hover.hs || this.hover.slot >= 0);
     const tag = mode === 'play' && this.hover.hs ? this.hsName(this.hover.hs) : '';
-    ui.setCursor(this.pointer.x, this.pointer.y, { visible: showPointer, hot: !!hot, tag, icon: this.held && mode === 'play' ? itemIcon(this.game.renderer, this.held) : '' });
+    ui.setCursor(this.pointer.x, this.pointer.y, { visible: showPointer, hot: !!hot, tag, icon: this.held && mode === 'play' ? itemIcon(this.game.renderer, this.held, this) : '' });
 
-    const choosing = mode === 'script' && this.script?.cmd?.type === 'choose';
+    const choosing = mode === 'script' && ['choose', 'contest', 'card'].includes(this.script?.cmd?.type);
     ui.setBottom(mode !== 'title' && mode !== 'end' && !choosing);
     if (mode === 'title' || mode === 'end') return;
     ui.setInventory(this.invItems(), { open: mode === 'inv', sel: this.invSel, held: this.held, hover: mode === 'play' ? this.hover.slot : -1 });
@@ -1065,7 +1135,6 @@ export class AdventureEngine {
   /** Language switched: redraw signs, the current line and the title. */
   onLanguage() {
     this.room?.def.relabel?.(this, this.room.props);
-    this.duelMeters?.();
     const cmd = this.bubbleCmd;
     if (cmd) {
       const keep = cmd;
@@ -1085,6 +1154,7 @@ export class AdventureEngine {
     el.style.cursor = '';
     stopVoice();
     this.unloadRoom();
+    this.lens.dispose();
     this.ui.dispose();
   }
 }

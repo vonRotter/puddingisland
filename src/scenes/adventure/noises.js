@@ -1,0 +1,35 @@
+// The sounds of the island, made with the audio engine (core/audio.js). a: the engine.
+const r = () => 1 + (Math.random() - 0.5) * 0.1;
+export const NOISES = {
+  // for the contest
+  squeak: (a) => { a.tone(1300 * r(), 0.12, { type: 'sine', vol: 0.14, slide: 1.6 }); a.tone(1600 * r(), 0.16, { type: 'sine', vol: 0.12, slide: 0.7, delay: 0.14 }); },
+  blorp: (a) => { a.tone(150, 0.22, { type: 'sine', vol: 0.28, slide: 2.6 }); a.tone(300, 0.16, { type: 'sine', vol: 0.2, slide: 0.5, delay: 0.2 }); },
+  horn: (a) => { a.tone(116, 0.9, { type: 'sawtooth', vol: 0.09, attack: 0.06 }); a.tone(174, 0.9, { type: 'sawtooth', vol: 0.06, attack: 0.08 }); },
+  mine: (a) => { a.tone(900 * r(), 0.16, { type: 'square', vol: 0.05, slide: 0.7 }); a.tone(700 * r(), 0.2, { type: 'square', vol: 0.05, slide: 0.6, delay: 0.12 }); },
+  rasp: (a) => { for (let i = 0; i < 11; i++) a.tone((96 - i * 3) * r(), 0.055, { type: 'sawtooth', vol: 0.15, slide: 0.8, delay: i * 0.05 }); a.noise(0.5, { vol: 0.07, freq: 300, q: 0.8, type: 'lowpass' }); },
+  hmm: (a) => { a.tone(190, 0.3, { type: 'triangle', vol: 0.18, slide: 1.12, attack: 0.04 }); a.tone(214, 0.45, { type: 'triangle', vol: 0.16, slide: 0.8, delay: 0.28, attack: 0.03 }); },
+  drip: (a) => { for (let i = 0; i < 3; i++) a.tone(1100 + i * 180, 0.07, { type: 'sine', vol: 0.16, slide: 1.9, delay: i * 0.33 }); },
+  // everything else
+  step: (a) => a.tone(980 * r(), 0.05, { type: 'sine', vol: 0.035, slide: 1.4 }),
+  snort: (a) => a.noise(0.16, { vol: 0.16, freq: 900, q: 1.4 }),
+  giggle: (a) => { for (let i = 0; i < 4; i++) a.tone((620 + i * 40) * r(), 0.08, { type: 'triangle', vol: 0.08, slide: 1.3, delay: i * 0.12 }); },
+  bigGiggle: (a) => { for (let i = 0; i < 10; i++) a.tone((520 + (i % 3) * 90) * r(), 0.09, { type: 'triangle', vol: 0.11, slide: 1.4, delay: i * 0.1 }); },
+  roar: (a) => { for (let i = 0; i < 12; i++) a.tone((120 + (i % 3) * 26) * r(), 0.15, { type: 'sawtooth', vol: 0.11, slide: 1.3, delay: i * 0.14 }); a.noise(1.7, { vol: 0.14, freq: 160, q: 0.6, type: 'lowpass' }); },
+  thump: (a) => { a.tone(70, 0.3, { type: 'sine', vol: 0.3, slide: 0.5 }); a.noise(0.3, { vol: 0.12, freq: 200, q: 0.6, type: 'lowpass' }); },
+  rumble: (a) => { a.noise(1.5, { vol: 0.28, freq: 120, q: 0.7, type: 'lowpass' }); a.tone(48, 1.3, { type: 'sine', vol: 0.28, slide: 0.7 }); },
+  snore: (a) => { a.noise(1.3, { vol: 0.1, freq: 180, q: 1.2, type: 'lowpass' }); a.tone(62, 1.2, { type: 'sawtooth', vol: 0.05, slide: 1.25, attack: 0.3 }); },
+  shh: (a) => a.noise(0.5, { vol: 0.14, freq: 5200, q: 0.8 }),
+  splash: (a) => { a.noise(0.5, { vol: 0.25, freq: 800, q: 0.6, type: 'lowpass' }); a.tone(220, 0.25, { type: 'sine', vol: 0.12, slide: 0.4 }); },
+  stamp: (a) => { a.tone(110, 0.12, { type: 'triangle', vol: 0.34, slide: 0.5 }); a.noise(0.07, { vol: 0.16, freq: 900 }); },
+  bell: (a) => { a.tone(660, 1.2, { type: 'sine', vol: 0.16 }); a.tone(1320, 0.7, { type: 'sine', vol: 0.07 }); a.tone(1760, 0.4, { type: 'sine', vol: 0.04 }); },
+  clonk: (a) => a.tone(210, 0.09, { type: 'triangle', vol: 0.2, slide: 0.7 }),
+  paper: (a) => { a.noise(0.09, { vol: 0.1, freq: 4200, q: 1.2 }); a.noise(0.1, { vol: 0.08, freq: 3200, q: 1.2, delay: 0.11 }); },
+  squelch: (a) => { a.noise(0.18, { vol: 0.2, freq: 600, q: 0.8, type: 'lowpass' }); a.tone(180 * r(), 0.16, { type: 'sine', vol: 0.16, slide: 1.9, delay: 0.05 }); },
+  crack: (a) => { a.noise(0.05, { vol: 0.3, freq: 3600, q: 1.6 }); a.noise(0.09, { vol: 0.24, freq: 2200, q: 1.2, delay: 0.07 }); a.tone(900, 0.06, { type: 'square', vol: 0.05, slide: 0.4, delay: 0.04 }); },
+  flap: (a) => { for (let i = 0; i < 4; i++) a.noise(0.07, { vol: 0.1, freq: 700, q: 0.8, delay: i * 0.1 }); },
+  creak: (a) => a.tone(120 * r(), 0.45, { type: 'sawtooth', vol: 0.04, slide: 1.4 }),
+  knock: (a) => { a.tone(150, 0.06, { type: 'triangle', vol: 0.25 }); a.tone(150, 0.06, { type: 'triangle', vol: 0.25, delay: 0.16 }); },
+  tick: (a) => a.tone(1700 * r(), 0.03, { type: 'square', vol: 0.04 }),
+  wind: (a) => a.noise(1.4, { vol: 0.16, freq: 700, q: 0.7 }),
+  sneeze: (a) => { a.noise(0.9, { vol: 0.12, freq: 1400, q: 0.7 }); a.noise(1.6, { vol: 0.5, freq: 420, q: 0.5, type: 'lowpass', delay: 1 }); a.tone(260, 0.9, { type: 'sawtooth', vol: 0.16, slide: 0.22, delay: 1 }); },
+};

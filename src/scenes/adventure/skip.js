@@ -1,64 +1,36 @@
-import { addStrings } from '../../core/i18n.js';
+import { t } from '../../core/i18n.js';
 import { struggle, overcame, markSkipped } from '../../core/assist.js';
+import { holds } from './script.js';
 
-// Help me play: skip a puzzle in The Secret of Pudding Island.
+// The puzzles in story order, and three things made from them:
+//   the rulebook   looked at, it opens at the rule that fits the next puzzle; the same one again: a clearer rule (rule.<id>.1 ...)
+//   Help me play   after many tries that do nothing, the game offers to solve the next puzzle: Pip has a brilliant idea and does
+//                  the right thing (the real lines play). Something missing turns up in the bag.
+//   tests          can play the whole story from this list.
+// Solved with help: counted in the save (helped): the story is finished, but not won (adventure.js tellHome).
 //
-// Tries: a thing used where it does nothing (the generic "I don't think the duck wants to go there") and a
-// wrong comeback in a Tickle Fencing duel. After many (the same offer logic as everywhere, core/assist.js) the
-// game offers to skip:
-//   a puzzle: Pip has a brilliant idea and does the right thing on his own (the real solution plays: the
-//     barrel opens, the duck meets the seagull, the pudding plugs the hole...). If he needs an item for it
-//     that he does not carry yet, he finds it in a pocket, so whatever gates the story is still given.
-//   a duel: the opponent giggles until she gives up (duel.js), and Pip wins as if he had answered.
-// Skipped puzzles are marked in progress.skipped.adventure, and counted in the save (helped): a story with help in it
-// is finished, but only one without is won (adventure.js tellHome). A New game plays them again.
+// A puzzle: ready (conditions, see script.js), do: [[room, thing, verb or thing from the bag, lines to pick ...], ...], flags: set first.
 
-addStrings({
-  en: {
-    'adv.skip.idea': 'Then Pip has a brilliant idea...',
-    'adv.skip.pocket': 'Oh! What was in my pocket all along?',
-    'adv.helped': 'Puzzles skipped: {n}. Solve every one in a new game to win it.',
-    'adv.duel.giveUp': 'Hee hee hee... stop, stop! I can\'t stop giggling. I give up!',
-  },
-  no: {
-    'adv.skip.idea': 'Da får Pip en strålende idé ...',
-    'adv.skip.pocket': 'Oi! Hva har jeg hatt i lomma hele tiden?',
-    'adv.helped': 'Gåter hoppet over: {n}. Løs alle i et nytt spill for å vinne det.',
-    'adv.duel.giveUp': 'Hi hi hi ... stopp, stopp! Jeg klarer ikke slutte å fnise. Jeg gir meg!',
-  },
-});
+export const PUZZLES = [];
+export const puzzles = (...l) => PUZZLES.push(...l);
 
-const isS1 = (s) => (s.save.scene || 1) === 1;
-const isS2 = (s) => s.save.scene === 2;
-const isS3 = (s) => s.save.scene === 3;
+/** The puzzles that can be worked on now. */
+export const open = (s) => PUZZLES.filter((p) => p.ch === s.save.scene && holds(s, p.ready.split(' ')));
+export const currentPuzzle = (s) => open(s)[0] || null;
 
-/**
- * The puzzles in story order: the first one that is ready (and not done) is "the" puzzle you are stuck on.
- * room / hs: where it is solved; before: flags set first (people who said yes); item: used on the hotspot (else verb); duel: the solution starts a duel.
- */
-export const PUZZLES = [
-  { id: 'barrel', room: 'dock', hs: 'barrel', verb: 'use', ready: (s) => isS1(s) && !s.flag('barrelOpen') },
-  { id: 'gull', room: 'dock', hs: 'gull', item: 'duck', ready: (s) => isS1(s) && s.flag('barrelOpen') && !s.flag('gullOnHead') },
-  { id: 'grum', room: 'dock', hs: 'grum', verb: 'talk', duel: true, ready: (s) => isS1(s) && s.flag('gullOnHead') && !s.flag('duelWon') },
-  { id: 'pants', room: 'square', hs: 'pants', item: 'gull', ready: (s) => isS2(s) && s.flag('s2.townOpen') && !s.flag('s2.pants') },
-  { id: 'sail', room: 'deck', hs: 'mast', item: 'pants', ready: (s) => isS2(s) && s.flag('s2.pants') && !s.flag('s2.sail') },
-  { id: 'coin', room: 'square', hs: 'fountain', item: 'spoon', ready: (s) => isS2(s) && s.flag('s2.townOpen') && !s.flag('sq.coin') },
-  { id: 'wob', room: 'parlor', hs: 'granny', item: 'coin', ready: (s) => isS2(s) && s.flag('sq.coin') && !s.flag('s2.wob') },
-  { id: 'claw', room: 'square', hs: 'claw', item: 'note', ready: (s) => isS2(s) && s.flag('claw.won') && s.flag('claw.wantsHat') && !s.flag('s2.claw') },
-  { id: 'hole', room: 'deck', hs: 'hole', item: 'pudding', ready: (s) => isS2(s) && s.has('pudding') && !s.flag('s2.hole') },
-  { id: 'dry', room: 'back', hs: 'nose', item: 'biscuit', ready: (s) => isS3(s) && !s.flag('s3.cured') && !s.has('dryBiscuit') },
-  { id: 'cure', room: 'back', hs: 'gig', item: 'dryBiscuit', ready: (s) => isS3(s) && !s.flag('s3.cured') },
-  // (the whole crew is suddenly ready to pull)
-  { id: 'pull', room: 'back', hs: 'scarf', verb: 'use', before: ['s3.tug', 's3.pullClaw', 's3.pullWob'], ready: (s) => isS3(s) && !s.flag('s3.pulled') },
-  { id: 'knock', room: 'back', hs: 'crack', item: 'bigSpoon', ready: (s) => isS3(s) && !s.flag('s3.open') },
-  { id: 'jar', room: 'mouth', hs: 'jar', item: 'bigSpoon', ready: (s) => isS3(s) && !s.flag('s3.jar') },
-  { id: 'bell', room: 'mouth', hs: 'bell', item: 'gull', ready: (s) => isS3(s) && !s.flag('s3.awake') },
-  { id: 'isle', room: 'back', hs: 'isle', verb: 'talk', duel: true, ready: (s) => isS3(s) && !s.flag('s3.won') },
-];
-
-/** The puzzle Pip is stuck on (the first ready one), or null. */
-export function currentPuzzle(s) {
-  return PUZZLES.find((p) => { try { return p.ready(s); } catch { return false; } }) || null;
+/** The rule for now: the next puzzle that is possible in this room, and a clearer rule each time. */
+export function rule(s) {
+  const l = open(s);
+  if (!l.length) return 'rule.none';
+  const seen = (s.save.rules ||= {}), here = l.filter((p) => p.do[0][0] === s.room.id), from = here.length ? here : l;
+  const has = (p, n) => t(`rule.${p.id}.${n}`) !== `rule.${p.id}.${n}`;
+  const p = from.find((x) => x.id === s.lastRule) || from[0], n = (seen[p.id] || 0) + 1;
+  if (has(p, n)) { seen[p.id] = n; s.lastRule = p.id; return `rule.${p.id}.${n}`; }
+  // (everything said about this one: on to the next that has something left, or the last rule again)
+  const q = from.find((x) => has(x, (seen[x.id] || 0) + 1));
+  if (q) { s.lastRule = q.id; seen[q.id] = (seen[q.id] || 0) + 1; return `rule.${q.id}.${seen[q.id]}`; }
+  s.lastRule = from[(from.indexOf(p) + 1) % from.length].id;
+  return `rule.${s.lastRule}.${seen[s.lastRule]}`;
 }
 
 /** A thing used where it does nothing: a try at the current puzzle. s: the engine. */
@@ -68,34 +40,41 @@ export function triedPuzzle(s) {
   struggle(s.host, s.host.players[0], 'any', `adv.${pz.id}`, { skip: () => skipPuzzle(s, pz), speed: false });
 }
 
-/** A wrong comeback in a duel: a try; a skip makes the opponent give up (duel.js reads s.duelGiveUp). */
-export function triedDuel(s, opponent) {
-  struggle(s.host, s.host.players[0], 'any', `adv.duel.${opponent}`, {
-    skip: () => { s.duelGiveUp = true; s.save.helped = (s.save.helped || 0) + 1; markSkipped(s.game.roster.progress, 'adventure', `duel.${opponent}`); s.game.roster.save(); },
-    speed: false,
-  });
+/** A try in a contest; the skip makes the other one laugh at whatever comes next. */
+export function triedContest(s, rival) {
+  struggle(s.host, s.host.players[0], 'any', `adv.contest.${rival}`, { skip: () => { s.contestGiveUp = true; helped(s, `contest.${rival}`); }, speed: false });
 }
 
-/** The skip: Pip goes there and solves it himself (the real solution script). */
-export function skipPuzzle(s, pz) {
-  if (!pz.ready(s)) return;
+const helped = (s, id) => {
   s.save.helped = (s.save.helped || 0) + 1;
-  markSkipped(s.game.roster.progress, 'adventure', pz.id);
+  markSkipped(s.game.roster.progress, 'adventure', id);
   s.game.roster.save();
+};
+
+/** The skip: Pip goes there and does it (the real lines). */
+export function skipPuzzle(s, pz) {
+  if (!holds(s, pz.ready.split(' '))) return;
+  helped(s, pz.id);
   overcame(s.host, `adv.${pz.id}`);
-  if (pz.duel) s.duelGiveUp = true; // the duel that follows ends with the opponent giving up
+  if (pz.contest) s.contestGiveUp = true;
   s.run(function* solveItself(e) {
     yield e.say('narr', 'adv.skip.idea');
-    for (const f of pz.before || []) e.setFlag(f);
-    if (e.room.id !== pz.room) yield e.goRoom(pz.room, 'start');
-    if (pz.item && !e.has(pz.item)) { e.give(pz.item); yield e.say('pip', 'adv.skip.pocket'); }
-    const w = e.walkTo(pz.hs);
-    if (w) yield w;
-    const h = e.hotspots().find((x) => x.id === pz.hs);
-    if (!h) return;
-    e.faceHotspot?.(h);
-    const verb = pz.item ? 'useOn' : pz.verb;
-    const it = e.toIter(e.handlerFor(h, verb, pz.item), { hs: h, verb, item: pz.item });
-    if (it) yield* it;
+    for (const f of pz.flags || []) e.setFlag(f);
+    for (const k of pz.acts || []) e.learn(...k);
+    for (const [room, thing, what, ...picks] of pz.do) {
+      if (e.room.id !== room) yield e.goRoom(room, 'start');
+      const verbs = ['use', 'take', 'talk', 'go', 'look'], item = verbs.includes(what) ? null : what;
+      if (item && !e.has(item)) { e.give(item); yield e.say('pip', 'adv.skip.pocket'); }
+      if (thing === 'bag') { const [a, b] = what.split('+'); if (!e.has(a)) e.give(a); if (!e.has(b)) e.give(b); yield* e.toIter((x) => x.combineScript(a, b)); continue; }
+      const h = e.hotspots().find((x) => x.id === thing);
+      if (!h) continue;
+      const w = e.walkTo(thing);
+      if (w) yield w;
+      e.faceHotspot(h);
+      e.autoPick = [...picks];
+      const it = e.toIter(e.handlerFor(h, item ? 'useOn' : what, item), { hs: h, verb: what, item });
+      if (it) yield* it;
+      e.autoPick = null;
+    }
   });
 }
