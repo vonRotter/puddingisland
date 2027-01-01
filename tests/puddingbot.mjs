@@ -15,14 +15,16 @@ export async function openPudding(page, save = null) {
     if (!window.__draw) k.render = () => {}; // (nothing is drawn: many times faster)
     const said = [];
     const say = e.startSay.bind(e);
-    e.startSay = (c) => { said.push(`${c.who}:${c.key}`); return say(c); };
+    const wrong = new Set(); // (said by somebody who is not there, or a text that does not exist)
+    e.startSay = (c) => { said.push(`${c.who}:${c.key}`); if (!e.actors[c.who]) wrong.add(`${c.who} is not in ${e.room.id} (${c.key})`); const r = say(c); if (c.text === c.key) wrong.add(`no text ${c.key}`); return r; };
     let press = false;
     e.readInput = () => ({ x: 0, y: 0, a: press, b: false, c: false, sx: 0, sy: 0, click: false, right: false });
     const tick = () => { k.time += 1 / 30; for (const l of [...(k.timers || [])]) { l.t -= 1 / 30; if (l.t <= 0) { k.timers.splice(k.timers.indexOf(l), 1); l.fn(); } } k.update(1 / 30); };
     // Until the script is over. picks: lines to say, by their id, in order (then "bye", or the first that is left).
+    // 'all': every line that is left, one after the other.
     // acts: what to do in a contest, one { face, noise, hat } after the other (then the winning one)
     const settle = async (picks = [], acts = []) => {
-      picks = [...picks]; acts = [...acts];
+      const all = picks === 'all'; picks = all ? [] : [...picks]; acts = [...acts];
       for (let i = 0; i < 60000; i++) {
         const c = e.script?.cmd;
         press = false;
@@ -30,7 +32,7 @@ export async function openPudding(page, save = null) {
         if (c?.type === 'choose' && c.t > 0.2) {
           const ids = c.options.map((o) => o.text.split('.').pop());
           let j = picks.length ? ids.indexOf(picks[0]) : -1;
-          if (j >= 0) picks.shift(); else if (picks.length) throw new Error(`no line ${picks[0]} in ${ids}`); else j = ids.indexOf('bye');
+          if (j >= 0) picks.shift(); else if (picks.length) throw new Error(`no line ${picks[0]} in ${ids}`); else { j = all ? c.options.findIndex((o, k) => !o.used && !ids[k].startsWith('bye')) : -1; if (j < 0) j = ids.findIndex((x) => x.startsWith('bye')); }
           c.index = Math.max(0, j); press = true;
         } else if (c?.type === 'contest' && c.t > 0.3) {
           const a = acts.shift() || window.adv.rivals[c.rival].want;
@@ -54,7 +56,7 @@ export async function openPudding(page, save = null) {
       return said.slice(n);
     };
     const bag = async (a, b) => { const n = said.length; if (b) e.combineItems(a, b); else e.lookItem(a); await settle(); return said.slice(n); };
-    window.adv = { e, k, said, settle, act, bag, tick,
+    window.adv = { e, k, said, wrong, settle, act, bag, tick,
       start: async (which) => { e.updateTitle({ sy: 0, a: false }); e.time = 1; e.title.index = e.title.options.findIndex((o) => o.id === which); e.updateTitle({ sy: 0, a: true }); await new Promise((r) => setTimeout(r, 30)); e.ui.setTitle(null); await settle(); },
       flag: (f) => !!e.flag(f), items: () => [...e.save.inventory].sort().join() };
   });

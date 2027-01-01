@@ -93,7 +93,8 @@ pip: It sits perfectly on a head. It clearly has experience. | Den sitter perfek
 
 @quay.horn.look
 pip: The foghorn. Somebody has put a sock in it, and then a second sock, to be sure. | Tåkeluren. Noen har stappet en sokk i den, og så en sokk til, for sikkerhets skyld.
-@quay.horn.use
+@quay.horn.use !hornd
+*set hornd
 *noise horn
 *wait 0.5
 pip(shock): Two socks were not enough. | To sokker var ikke nok.
@@ -359,7 +360,7 @@ grum(sad): That's my lunch. | Det er lunsjen min.
 
 @quay.gate.look
 pip: The gate to the town. It has felt on the hinges, and felt on the felt. | Porten til byen. Den har filt på hengslene, og filt på filten.
-@quay.gate.go
+@quay.gate.go !has:form
 grum(whisper): FORM 9. | SKJEMA 9.
 @quay.gate.go has:form
 grum(whisper): Is it filled in? Do not lie to me. I can hear you lying. You squeak. | Er det fylt ut? Ikke lyv. Jeg hører at du lyver. Du piper.

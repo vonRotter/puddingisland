@@ -8,7 +8,7 @@ import { ITEMS, itemIcon } from './items.js';
 import { triedPuzzle } from './skip.js';
 import { U, BREATH, Lens, environment, sky as makeSky, C } from './look.js';
 import { makePip, putSocks, makeWobbles } from './puppet.js';
-import { BLOCKS, TALKS, block, runBlock, runTalk } from './script.js';
+import { BLOCKS, TALKS, has, runBlock, runTalk } from './script.js';
 import { card, preview } from './contest.js';
 import { NOISES } from './noises.js';
 
@@ -851,7 +851,7 @@ export class AdventureEngine {
 
   /** The lines or script for a verb (or a thing from the bag) on something: its own, the room's, the thing's, or anybody's. */
   handlerFor(h, verb, item) {
-    const id = `${this.room.def.pre}.${h.id}`, play = (k) => (block(this, k) ? (s) => runBlock(s, k) : null);
+    const id = `${this.room.def.pre}.${h.id}`, play = (k) => (has(this, k) ? (s) => runBlock(s, k) : null);
     if (item) {
       const u = h.useItem?.[item];
       if (u) return u;
@@ -870,7 +870,7 @@ export class AdventureEngine {
 
   lookItem(id) { this.run(ITEMS[id]?.look || ((s) => runBlock(s, `item.${id}.look`))); }
 
-  combineKey(a, b) { return [`item.${a}+${b}`, `item.${b}+${a}`].find((x) => block(this, x)); }
+  combineKey(a, b) { return [`item.${a}+${b}`, `item.${b}+${a}`].find((x) => has(this, x)); }
   combineScript(a, b) { return runBlock(this, this.combineKey(a, b) || 'gen.combine'); }
 
   combineItems(a, b) {
@@ -1105,7 +1105,7 @@ export class AdventureEngine {
     ui.setCursor(this.pointer.x, this.pointer.y, { visible: showPointer, hot: !!hot, tag, icon: this.held && mode === 'play' ? itemIcon(this.game.renderer, this.held, this) : '' });
 
     const choosing = mode === 'script' && ['choose', 'contest', 'card'].includes(this.script?.cmd?.type);
-    ui.setBottom(mode !== 'title' && mode !== 'end' && !choosing);
+    ui.setBottom(mode !== 'title' && mode !== 'end' && !choosing && !this.room?.def.bare);
     if (mode === 'title' || mode === 'end') return;
     ui.setInventory(this.invItems(), { open: mode === 'inv', sel: this.invSel, held: this.held, hover: mode === 'play' ? this.hover.slot : -1 });
     const key = (b, word) => `<b>${esc(buttonText(b))}</b>${esc(t(word))}`;

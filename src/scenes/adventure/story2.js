@@ -199,7 +199,7 @@ gull(happy): Mine. | Min.
 pip: That was a smile! Or a beak. It's hard to tell on birds. | Det var et smil! Eller et nebb. Det er vanskelig å se på fugler.
 
 // ---------- the mayor ----------
-@square.mayor.look
+@square.mayor.look !saw.key !key.got
 pip(important): Mayor Brulé. Custard at the bottom, sugar on top, and importance in between. | Borgermester Brulé. Krem nederst, sukker øverst, og viktighet imellom.
 *learn face important
 pip(think): There's a key on his head. Under the sugar. Does... does he know? | Det ligger en nøkkel på hodet hans. Under sukkeret. Vet ... vet han det?

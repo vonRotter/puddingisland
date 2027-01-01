@@ -91,7 +91,7 @@ pip: I tried to sign for my own lunch once. It did the noise. It wasn't my lunch
 pip: My letter opener. They were out of letter openers. | Brevkniven min. De var tomme for brevkniver.
 @item.spoon.look
 pip: It can't open letters. On the other hand, it is very good at soup. | Den kan ikke åpne brev. Til gjengjeld er den veldig god på suppe.
-@item.form.look
+@item.form.look !stampd
 narr: (FORM 9: Permission to Be Heard Walking About. One: quiet feet. Two: quiet luggage. Three: a stamp.) | (SKJEMA 9: Tillatelse til å høres gå omkring. Én: stille føtter. To: stille bagasje. Tre: et stempel.)
 @item.form.look stampd
 pip: It says APPROVED, in a slightly sitting-down way. | Det står GODKJENT, på en litt sittende måte.

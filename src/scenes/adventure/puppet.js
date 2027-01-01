@@ -116,9 +116,9 @@ export class Face {
 
 export class Puppet {
   /** body: everything that squashes; top: height of the head; feet, hands: meshes that step and wave. */
-  constructor({ body, face, top, feet = [], hands = [], front = 0.62, wide = 0.5, sway = 1, hop = 1, foot = 0.07 }) {
+  constructor({ body, face, top, feet = [], hands = [], front = 0.62, wide = 0.5, sway = 1, lift = 0.55 }) {
     this.group = new THREE.Group(); this.pivot = new THREE.Group(); this.group.add(this.pivot); this.pivot.add(body);
-    this.body = body; this.face = face; this.top = top; this.feet = feet; this.hands = hands; this.o = { front, sway, hop, foot };
+    this.body = body; this.face = face; this.top = top; this.feet = feet; this.hands = hands; this.o = { front, sway, lift };
     for (const f of feet) { this.group.add(f); f.userData.at = f.position.clone(); }
     for (const h of hands) { this.pivot.add(h); h.userData.at = h.position.clone(); }
     this.head = new THREE.Group(); this.head.position.y = top; this.pivot.add(this.head);
@@ -140,7 +140,7 @@ export class Puppet {
     const st = Math.sin(this.step) * moving;
     this.pivot.position.y = this.y + Math.abs(st) * 0.07; this.pivot.rotation.z = st * 0.07; this.pivot.rotation.x = moving * 0.06;
     this.feet.forEach((f, i) => { const s = i % 2 ? -1 : 1, a = f.userData.at; f.position.set(a.x, a.y + Math.max(0, st * s) * 0.14 + this.y, a.z + st * s * 0.16); });
-    this.hands.forEach((h, i) => { const s = i % 2 ? -1 : 1, a = h.userData.at, up = this.pose === 'up' ? 0.55 : this.pose === 'hush' && i === 0 ? 0.35 : 0;
+    this.hands.forEach((h, i) => { const s = i % 2 ? -1 : 1, a = h.userData.at, up = this.pose === 'up' ? this.o.lift : this.pose === 'hush' && i === 0 ? 0.35 : 0;
       h.position.lerp(_v.set(a.x * (this.pose === 'hush' && i === 0 ? 0.3 : 1), a.y + up + Math.sin(this.t * 2 + i * 2) * 0.012 + (this.pose === 'up' ? Math.sin(this.t * 14 + i) * 0.05 : 0), a.z - st * s * 0.16 + (this.face?.talking ? Math.sin(this.t * 6 + i * 2.5) * 0.05 : 0)), Math.min(1, dt * 12)); });
     this.face?.update(dt);
     this.tick?.(dt, this.t);
@@ -296,7 +296,7 @@ export function makeClawdia() {
   const claws = pair((s) => { const g = new THREE.Group(); g.position.set(s * 0.6, 0.5, 0.26); g.add(mesh(ball(0.15, 18, 14), red, 0, 0, 0, { s: [0.9, 1.15, 0.7] }), mesh(new THREE.TorusGeometry(0.1, 0.05, 10, 16, Math.PI * 1.25), red, 0, 0.19, 0, { rz: 0.9 })); return g; });
   const face = new Face({ r: 0.1, gap: 0.13, skin: 0xe0452e, mw: 0.3, my: -0.36, curve: 0.42, mz: 0.155, cheeks: 0xff8d6a }); face.g.position.set(0, 0.74, 0.19); b.add(face.g);
   const hat = new THREE.Group(); hat.position.set(0, 0.62, -0.06); hat.add(mesh(turned((v) => [v < 0.5 ? 0.34 - v * 0.34 : 0.19 * Math.cos((v - 0.5) * Math.PI), 0.0 + (v < 0.5 ? v * 0.06 : 0.03 + Math.sin((v - 0.5) * Math.PI) * 0.16)], 14, 36), sugar(0xffd23f, { side: THREE.DoubleSide }))); b.add(hat);
-  const p = new Puppet({ body: b, face, top: 0.95, hands: claws, wide: 0.6, front: 0.25 }); p.hat = hat; return p;
+  const p = new Puppet({ body: b, face, top: 0.95, hands: claws, wide: 0.6, front: 0.25, lift: 0.16 }); p.hat = hat; return p;
 }
 
 /** Digby the mole. */

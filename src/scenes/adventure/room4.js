@@ -89,7 +89,7 @@ export const top = {
     const t = U.time.value, b = Math.cos((t / 6) * Math.PI * 2);
     const ss = s.flag('sock.stuck'); if (!ss) { P.sock.rotation.y = b > 0 ? Math.PI + 0.9 : 0.9; P.sock.rotation.x = (1 - Math.min(1, Math.abs(b) * 2)) * 1.1 + Math.sin(t * 11) * 0.05; } P.vane.children.slice(1).forEach((c) => { c.rotation.y += dt * (ss ? 0 : b * 5); });
     P.beam.rotation.set(-0.045, t * 0.9, 0); const hit = s.flag('light.done') ? Math.pow(Math.max(0, Math.cos(t * 0.9 + 0.42)), 24) : 0; if (!P.awake) P.eyes.forEach((e, i) => { e.open(P.k + hit * -0.05 + Math.max(0, U.breath.value) * 0.012); e.up.rotation.z = Math.sin(t * 30 + i) * hit * 0.02; });
-    P.light.glow.material.emissiveIntensity = 0.5; P.nose.scale.setScalar(1 + b * 0.012);
+    P.beam.material.opacity = 0.42 * (1 - 0.75 * Math.pow(Math.max(0, Math.cos(t * 0.9 + 0.3)), 2)); P.nose.scale.setScalar(1 + b * 0.012);
   },
 };
 
@@ -184,7 +184,7 @@ doing({
   /** Two hills open. */
   *openeyes(s) {
     const p = P(s); p.awake = true; s.pipChar.turn(0); yield s.walk(0.1, 1.2); s.pipChar.turn(0); s.room.def.breath = 0; s.shot(0, 0.95); yield s.wait(1.2); s.sfx('creak');
-    for (let i = 0; i < 2; i++) { const e = p.eyes[i]; for (let j = 0; j <= 14; j++) { e.open((j / 14) * 0.5); yield s.wait(0.04); } s.sfx('pop'); yield s.wait(0.5); } for (let j = 0; j <= 10; j++) { p.eyes.forEach((e, i) => { e.open(0.5 + j * 0.05); e.look((i ? -1 : 1) * j * 0.04, -j * 0.026); }); yield s.wait(0.03); } s.loud(0.5); yield s.wait(0.8);
+    for (let i = 0; i < 2; i++) { const e = p.eyes[i]; for (let j = 0; j <= 14; j++) { e.open((j / 14) * 0.5); yield s.wait(0.04); } s.sfx('pop'); yield s.wait(0.5); } for (let j = 0; j <= 10; j++) { p.eyes.forEach((e, i) => { e.open(0.5 + j * 0.05); e.look((i ? -1 : 1) * j * 0.028, -j * 0.008); }); yield s.wait(0.03); } s.loud(0.5); yield s.wait(0.8);
   },
   *inhale(s) { const p = P(s); s.sfx('wind'); s.tween(p.nose, { s: 1.16 }, 1); p.eyes.forEach((e) => e.open(0.25)); yield s.wait(0.9); },
   *sneeze(s) {

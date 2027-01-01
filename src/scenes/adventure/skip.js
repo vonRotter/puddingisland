@@ -62,10 +62,10 @@ export function skipPuzzle(s, pz) {
     for (const f of pz.flags || []) e.setFlag(f);
     for (const k of pz.acts || []) e.learn(...k);
     for (const [room, thing, what, ...picks] of pz.do) {
+      const verbs = ['use', 'take', 'talk', 'go', 'look'], need = verbs.includes(what) ? [] : what.split('+'), item = need[0];
+      if (need.some((i) => !e.has(i))) { need.forEach((i) => !e.has(i) && e.give(i)); yield e.say('pip', 'adv.skip.pocket'); }
+      if (room === 'bag') { yield* e.toIter((x) => x.combineScript(...need)); continue; }
       if (e.room.id !== room) yield e.goRoom(room, 'start');
-      const verbs = ['use', 'take', 'talk', 'go', 'look'], item = verbs.includes(what) ? null : what;
-      if (item && !e.has(item)) { e.give(item); yield e.say('pip', 'adv.skip.pocket'); }
-      if (thing === 'bag') { const [a, b] = what.split('+'); if (!e.has(a)) e.give(a); if (!e.has(b)) e.give(b); yield* e.toIter((x) => x.combineScript(a, b)); continue; }
       const h = e.hotspots().find((x) => x.id === thing);
       if (!h) continue;
       const w = e.walkTo(thing);

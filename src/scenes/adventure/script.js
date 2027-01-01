@@ -67,6 +67,9 @@ export function holds(s, c) {
 }
 export const count = (s, name) => { const v = s.save.sets?.[name]; return v ? v.length : +s.flag(name) || 0; };
 
+/** Is there something to say here now? */
+export const has = (s, id) => !!BLOCKS.get(id)?.some((b) => holds(s, b.c));
+
 /** The lines of a block now, or null. */
 export function block(s, id) {
   const v = BLOCKS.get(id);
@@ -129,11 +132,13 @@ export function* runTalk(s, id) {
   }
 }
 
-/** For the tests: every *command, and every speaker and face used in the screenplay. */
+/** For the tests: every *command, speaker, and face used in the screenplay, and the blocks that can never be reached. */
 export function usedWords() {
   const cmds = new Set(), who = new Set(), moods = new Set(), learn = new Set();
   const read = (lines) => lines.forEach((l) => { if (l.key) { who.add(l.who); if (l.mood) moods.add(l.mood); } else { cmds.add(l.cmd); if (l.cmd === 'learn') learn.add(l.args.join('.')); } });
   for (const v of BLOCKS.values()) v.forEach((b) => read(b.lines));
   for (const t of TALKS.values()) { t.intros.forEach((b) => read(b.lines)); t.options.forEach((o) => read(o.lines)); }
-  return { unknown: [...cmds].filter((c) => !DO.has(c) && c !== 'break' && c !== 'if'), who: [...who], moods: [...moods], learn: [...learn] };
+  const dead = [];
+  for (const [id, v] of [...BLOCKS, ...[...TALKS].map(([k, t]) => [k, t.intros])]) v.forEach((b, i) => { if (v.slice(0, i).some((a) => a.c.join() !== b.c.join() && a.c.every((w) => b.c.includes(w)))) dead.push(`${id} ${b.c}`); });
+  return { dead, unknown: [...cmds].filter((c) => !DO.has(c) && c !== 'break' && c !== 'if'), who: [...who], moods: [...moods], learn: [...learn] };
 }
