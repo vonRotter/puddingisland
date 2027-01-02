@@ -98,7 +98,7 @@ export const beach = {
   hotspots: [
     { id: 'ship', box: [-8.0, 0.8, -1.9, 3.4, 1.7, 1.2], verb: 'look', walk: [-7.2, 0.3], face: -1, priority: 1 },
     { id: 'grum', kind: 'person', box: [-6.3, 0.95, -0.9, 1.5, 1.9, 1], walk: [-5.0, 0.35], face: -1, priority: 2 },
-    { id: 'boat', kind: 'person', when: (s) => !s.flag('mayor.whole'), box: [-3.1, 0.6, -0.8, 2.6, 1.2, 1.3], walk: [-3.1, 0.5], face: 0, priority: 2 },
+    { id: 'boat', kind: 'person', when: (s) => !s.flag('mayor.whole'), box: [-3.1, 0.6, -0.8, 2.6, 1.2, 1.3], walk: [-1.6, 0.25], face: -1, priority: 2 },
     { id: 'mayor', kind: 'person', when: (s) => s.flag('mayor.whole'), box: [-3.1, 0.95, -0.9, 1.1, 1.8, 0.9], walk: [-2.0, 0.3], face: -1, priority: 2 },
     { id: 'stage', box: [0.55, 0.9, -1.3, 3.2, 1.8, 1], walk: [0.5, 0.35], face: 0, verb: 'use' },
     { id: 'gull', kind: 'person', box: [2.15, 3.05, -1.95, 0.7, 1.0, 0.7], walk: [1.9, 0.3], face: 0.3, priority: 2 },
@@ -119,11 +119,11 @@ export const beach = {
   },
   /** And then it happens. */
   *act(s, pick) {
-    this.stage(s, pick); const P = s.room.props, q = P.folk[pick.who], g = q.group, hat = pick.wears === 'gull' ? null : P.hats[pick.wears]; yield s.wait(0.5); s.sfx('select');
+    this.stage(s, pick); s.shot(STAGE[0], 1.75); const P = s.room.props, q = P.folk[pick.who], g = q.group, hat = pick.wears === 'gull' ? null : P.hats[pick.wears]; yield s.wait(0.5); s.sfx('select');
     if (pick.does === 'bow') { s.tween(g, { rx: 0.85 }, 0.5); yield s.wait(0.6); yield* runBlock(s, `show.${pick.who}.bow`); s.tween(g, { rx: 0 }, 0.35); yield s.wait(0.4); } else if (pick.does === 'dance') { for (let i = 0; i < 6; i++) { q.turn(i % 2 ? 1 : -1); q.hop(0.9); q.pose = 'up'; s.tween(g, { rz: i % 2 ? 0.16 : -0.16 }, 0.2); s.sfx(i % 2 ? 'blip' : 'tick'); yield s.wait(0.32); } q.pose = 'rest'; s.tween(g, { rz: 0 }, 0.2); q.turn(0); yield* runBlock(s, `show.${pick.who}.dance`); } else if (pick.does === 'slip') {
       const first = pick.who === 'mayor'; if (first) { q.turn(0.8); yield* runBlock(s, 'show.mayor.slip'); } s.sfx('boing'); q.mood('shock', false); q.hop(1.5); s.tween(g, { rz: -1.45 }, 0.4); yield s.wait(0.5); s.sfx('thud'); s.quake = 0.4; q.squash(0.7); yield s.wait(0.6); if (!first) yield* runBlock(s, `show.${pick.who}.slip`); if (!(first && pick.wears === 'gull')) s.tween(g, { rz: 0 }, 0.4); yield s.wait(0.4); q.mood('calm');
     } else if (pick.does === 'hush') { q.pose = 'hush'; s.sfx('shh'); yield s.wait(0.6); yield* runBlock(s, `show.${pick.who}.hush`); q.pose = 'rest'; yield s.wait(0.4); } else { q.squash(1.25); q.mood('gasp', false); s.sfx('wind'); yield s.wait(0.6); q.squash(0.6); s.sfx('snort'); if (hat) { s.tween(hat, { y: 1.1, rz: 2 }, 0.25, { ease: 'out' }); } else P.gull.flap = 1; yield s.wait(0.35); if (hat) s.tween(hat, { y: -0.1, rz: 0 }, 0.3, { ease: 'in' }); q.mood('calm'); yield* runBlock(s, `show.${pick.who}.sneeze`); }
-    if (pick.wears === 'gull') s.noise('mine'); yield s.wait(0.4);
+    if (pick.wears === 'gull') s.noise('mine'); yield s.wait(0.7); s.shot(null); // (and then: what does the island say?)
   },
   update(s, dt, P) {
     const k = U.time.value; P.toes.forEach((o, i) => { o.rotation.x = Math.sin(k * 1.6 + i * 0.7) * 0.16 + (P.glad ? Math.sin(k * 15 + i) * 0.4 : 0); });
@@ -135,13 +135,9 @@ export const beach = {
 
 // ---------- school ----------
 
-function buildSchool(s, group) {
-  const P = {}, add = (...o) => { group.add(...o); return o[0]; }, R = rand(8);
-  // the top of a head, seen from behind
-  const gr = new THREE.PlaneGeometry(44, 20, 110, 50).rotateX(-Math.PI / 2), p = gr.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 4; p.setZ(i, z); p.setY(i, -Math.pow(Math.max(0, -z - 1.6), 2) * 0.16 - Math.pow(Math.max(0, Math.abs(x) - 7.2), 2) * 0.11 - Math.max(0, z - 2) * 0.12); } gr.computeVertexNormals();
-  add(mesh(gr, jelly(0x6fa06a, { rough: 0.95, bump: 0.5, scale: 1.8, mottle: 0.35, glow: 0.15, wob: 0 }), 0, 0, 0, { cast: false })); add(many(new THREE.ConeGeometry(0.035, 0.2, 5).translate(0, 0.08, 0), clay(0x8fc07c, { rough: 1, bump: 0 }), 260, () => ({ p: [(R() - 0.5) * 17, 0, 2.6 - R() * 4.6], r: [(R() - 0.5) * 0.5, R() * 6, (R() - 0.5) * 0.5], s: 0.7 + R() * 0.8 })));
-  add(sea({ deep: 0x2f8fb0, pale: 0x8fdcd8, sky: 0xcdeaf5, sun: 0xfff0c0, sx: 9 }, { y: -5.3, near: 6 }));
-  // the class, in two rows, and the teacher (a volcano, with glasses)
+/** The class, the teacher, the board, and the moon: looked at from the front, or from the top of the one who came late. */
+function classmates(P, add) {
+  // two rows, and the teacher (a volcano, with glasses)
   P.kids = [[-9.0, -19, 3.0, 5.4, 0xe8a0b8, 0xfff0d8], [-2.5, -20, 3.3, 6.6, 0x8fc7d8, 0xfff3df], [5.2, -19, 2.7, 4.8, 0xd9c46a, 0xf3dcae], [-6.4, -28, 4.2, 9.8, 0xa594d8, 0xe8dcf8], [0.9, -29, 3.9, 9.3, 0xe89a6a, 0xffe0b8]].map(([x, z, r, h, skin, sand], i) => { const q = makeIsland({ R: r, H: h, skin, sand, hands: i < 3, seed: i + 3, eye: 0.2 + (i % 2) * 0.03, gap: 0.31, brow: 0x3a3048 }); q.group.position.set(x, -5.4, z); add(q.group); q.mood(['happy', 'think', 'sleepy', 'calm', 'happy'][i]); return q; });
   { const k = P.kids; k[0].body.add(at(flossTree(1.5, 0xfff3df, 3), -0.6, 5.2, 0), at(flossTree(1.1, 0xffd9a0, 5), 0.9, 5.0, 0.3)); k[1].body.add(at(lighthouse(), 0.4, 6.3, 0, 0, 0.55)); k[2].body.add(mesh(ball(0.75), clay(0xe0213f, { rough: 1, bump: 1 }), 0, 5.3, 0), mesh(turned((v) => [1.5 - v * 0.9, v * 0.9], 8, 40), clay(0xfff3df, { rough: 1, bump: 1, scale: 3 }), 0, 4.4, 0)); k[3].body.add(mesh(ball(2.4), clay(0xffffff, { rough: 1, bump: 0.4 }), 0, 9.1, 0, { s: [1, 0.36, 1] })); for (let i = 0; i < 5; i++) k[4].body.add(at(candyPole(1.5, 0.1), Math.sin(i * 1.3) * 1.3, 8.8, Math.cos(i * 1.3) * 1.2)); }
   P.teacher = makeIsland({ R: 5.0, H: 11.5, skin: 0x8a5a58, sand: 0x6a4a58, brow: 0x3a2030, hands: false, seed: 9, eye: 0.15, gap: 0.24, mw: 0.66 }); P.teacher.group.position.set(10.6, -6.4, -23); P.teacher.turn(-2.4); P.teacher.mood('stern'); add(P.teacher.group);
@@ -149,6 +145,15 @@ function buildSchool(s, group) {
   add(at(G(words(6.4, 3.2, [{ key: 'school.board1', size: 0.62 }, { key: 'school.board2', size: 0.44 }, { key: 'school.board3', size: 0.44 }], { bg: '#2f5a4a', ink: '#f4fff0', thick: 0.2, px: 90 }), ...[-2.6, 2.6].map((x) => mesh(pole(0.14, 9), crumb(0xb97a42), x, -10.5, -0.15))), -15.6, 3.1, -25, 0.3));
   // the moon, asleep
   P.moon = at(G(mesh(ball(1.9, 44, 30), clay(0xf4f0e2, { rough: 1, bump: 0.5, scale: 1.1, mottle: 0.3, emissive: 0xbfc8dc, ei: 0.45 }), 0, 0, 0, { cast: false })), 5.0, 11.6, -32); P.mface = new Face({ r: 0.36, gap: 0.62, skin: 0xe6e1d0, brow: 0x9a94a8, mw: 1.5, my: -0.75, curve: 1.9, mz: 0.2, cheeks: 0xf0c8b8 }); P.mface.g.position.set(0, 0.1, 1.72); P.moon.add(P.mface.g); P.mface.set('sleep'); add(P.moon);
+}
+
+function buildSchool(s, group) {
+  const P = {}, add = (...o) => { group.add(...o); return o[0]; }, R = rand(8);
+  // the top of a head, seen from behind
+  const gr = new THREE.PlaneGeometry(44, 20, 110, 50).rotateX(-Math.PI / 2), p = gr.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 4; p.setZ(i, z); p.setY(i, -Math.pow(Math.max(0, -z - 1.6), 2) * 0.16 - Math.pow(Math.max(0, Math.abs(x) - 7.2), 2) * 0.11 - Math.max(0, z - 2) * 0.12); } gr.computeVertexNormals();
+  add(mesh(gr, jelly(0x6fa06a, { rough: 0.95, bump: 0.5, scale: 1.8, mottle: 0.35, glow: 0.15, wob: 0 }), 0, 0, 0, { cast: false })); add(many(new THREE.ConeGeometry(0.035, 0.2, 5).translate(0, 0.08, 0), clay(0x8fc07c, { rough: 1, bump: 0 }), 260, () => ({ p: [(R() - 0.5) * 17, 0, 2.6 - R() * 4.6], r: [(R() - 0.5) * 0.5, R() * 6, (R() - 0.5) * 0.5], s: 0.7 + R() * 0.8 })));
+  add(sea({ deep: 0x2f8fb0, pale: 0x8fdcd8, sky: 0xcdeaf5, sun: 0xfff0c0, sx: 9 }, { y: -5.3, near: 6 }));
+  classmates(P, add);
   // everybody
   P.folk = {}; for (const [id, make, x, z, d] of [['grum', makeGrum, -6.2, -0.3, 0.6], ['granny', makeGranny, 3.4, -0.7, 0.2], ['mayor', makeMayor, 0.6, -1.0, 0], ['stan', makeStan, 4.8, -0.6, 0], ['claw', makeClawdia, 6.1, -0.3, -0.3], ['digby', makeDigby, 7.4, -0.8, -0.3]]) { const q = make(); q.group.position.set(x, 0, z); q.turn(d); q.mood('happy'); add(q.group); P.folk[id] = q; } P.folk.mayor.key.visible = false; P.folk.mayor.body.add(cracks(0xffb84a));
   add(at(house({ r: 0.8, h: 1.7, c: 0xffd98a, seed: 4 }), -8.7, -0.2, -1.6, 0.3), at(house({ r: 0.7, h: 1.4, c: 0xa9dfc8, seed: 6, top: 0xc9772e }), 8.3, -0.2, -1.7, -0.3), at(flossTree(1, 0xffb3cf, 2), -6.7, 0, -2.2));
@@ -157,7 +162,7 @@ function buildSchool(s, group) {
 }
 
 export const school = {
-  pre: 'school', breath: 0.3, bare: true,
+  pre: 'school', breath: 0.3, bare: true, last: true,
   camera: { viewW: 14.6, viewH: 8.2, lookY: 2.5, pitch: 0.07, fov: 34, range: [-2.5, 2.5] },
   light: { sky: { top: 0x4f9ade, mid: 0xa4d8f4, low: 0xfff0d2, sun: 0xfff2c8, at: [-0.55, 0.42], cloud: 0xffffff, clouds: 0.5, size: 0.9 }, sun: [0xfff0cc, 2.6, [-0.5, 0.95, 0.9]], hemi: [0xe0f0ff, 0xa8b890, 1.0], env: 0.5, fog: [0xcfe8ef, 40, 140], lens: { y: 0.45, band: 0.5, blur: 0.22, dark: 0.22, glow: 0.45 } },
   entries: { start: { x: -2.6, z: 0.8, face: 0 } },
@@ -167,6 +172,25 @@ export const school = {
   update(s, dt, P) { for (const q of P.kids) { if (q.calmIn > 0) continue; q.update(dt); } P.mface.update(dt); for (const o of P.smoke) { o.userData.k = (o.userData.k + dt * 0.16) % 1; const k = o.userData.k; o.position.set(Math.sin(k * 5) * 0.4 + k * 1.4, 12.6 + k * 4.5, 0); o.scale.setScalar(Math.sin(k * Math.PI) * 0.9 + 0.01); } },
 };
 
+/** The whole class from the front, and a town that comes in late on somebody's head. */
+function buildClass(s, group) {
+  const P = {}, add = (...o) => { group.add(...o); return o[0]; };
+  add(sea({ deep: 0x2f8fb0, pale: 0x8fdcd8, sky: 0xcdeaf5, sun: 0xfff0c0, sx: 9 }, { y: -5.3, near: 6 })); classmates(P, add);
+  P.flan = makeIsland({ R: 3.6, H: 6.4 }); P.flan.group.position.set(-25, -4.7, -13); P.flan.turn(1.5); P.flan.mood('worry'); add(P.flan.group); townOn(P.flan);
+  return P;
+}
+
+export const class5 = {
+  pre: 'school', breath: 0.3, bare: true, noPip: true, last: true,
+  camera: { viewW: 31, viewH: 16.5, lookY: 1.2, pitch: 0.06, fov: 34, z: -18, range: [0, 0], close: false },
+  light: { sky: { top: 0x4f9ade, mid: 0xa4d8f4, low: 0xfff0d2, sun: 0xfff2c8, at: [-0.55, 0.42], cloud: 0xffffff, clouds: 0.5, size: 0.9 }, sun: [0xfff0cc, 2.6, [-0.5, 0.95, 0.9]], hemi: [0xe0f0ff, 0xa8b890, 1.0], env: 0.5, fog: [0xcfe8ef, 40, 140], lens: { y: 0.45, band: 0.5, blur: 0.22, dark: 0.22, glow: 0.45 } },
+  entries: { start: { x: 0, z: 0, face: 0 } }, walk: [[0, 0, 0, 0]], hotspots: [],
+  build: buildClass, relabel,
+  actors: (s, P) => ({ teacher: { puppet: P.teacher, wide: true }, flan: { puppet: P.flan, wide: true }, crowd: { wide: true, head: (v) => v.set(-1.5, 4.6, -26), voice: 'crowd' } }),
+  enter(s, P) { s.sfx('splash'); s.tween(P.flan.group, { x: 1.5 }, 2.4, { ease: 'out' }); },
+  update(s, dt, P) { school.update(s, dt, P); P.flan.group.position.y = -4.7 + Math.sin(U.time.value * 5) * 0.12 * Math.min(1, Math.abs(P.flan.group.position.x - 1.5)); if (P.flan.group.position.x > 1) P.flan.turn(0); },
+};
+
 const P = (s) => s.room.props;
 doing({
   *beachfall(s) {
@@ -174,7 +198,7 @@ doing({
     yield s.wait(0.3); for (const g of l) { s.tween(g, { y: g === p.gull.group ? p.home.gull[1] : 0 }, 0.45, { ease: 'in' }); yield s.wait(0.28); s.sfx('thud'); } yield s.wait(0.3); for (const q of Object.values(p.folk)) q.squash(0.7); s.quake = 0.5; yield s.wait(0.5);
   },
   *flanlook(s) { const f = P(s).flan; f.mood('sleepy'); yield s.wait(0.6); f.face.look[1] = -0.7; f.mood('calm'); s.loud(0.3); f.mood('calm'); yield s.wait(0.6); },
-  *boatup(s) { const p = P(s); s.shot(-3.1, 1.6); s.sfx('creak'); p.shoes.forEach((o) => { o.visible = false; }); p.mayor.group.visible = true; p.mayor.mood('sad'); s.tween(p.boat, { x: -4.55, y: 0.62, z: -2.1, rz: 1.9, ry: 0.3, rx: -0.2 }, 0.9); yield s.wait(1); },
+  *boatup(s) { const p = P(s); s.shot(-2.5, 1.6); s.sfx('creak'); p.shoes.forEach((o) => { o.visible = false; }); p.mayor.group.visible = true; p.mayor.mood('sad'); s.tween(p.boat, { x: -4.55, y: 0.62, z: -2.1, rz: 1.9, ry: 0.3, rx: -0.2 }, 0.9); yield s.wait(1); },
   *mend(s) { const p = P(s); if (s.inBag) { s.inBag.hop(1); } for (let i = 0; i < 5; i++) { s.sfx('squelch'); p.glue.visible = true; p.glue.children.forEach((c, k) => { c.visible = k <= i; }); p.mayor.squash(0.9); yield s.wait(0.32); } p.crack.visible = false; s.sfx('star'); p.mayor.mood('proud'); s.shot(null); yield s.wait(0.4); },
   *show(s) { yield s.walk(-1.9, 0.6); s.pipChar.turn(0); P(s).flan.mood('stone'); yield* runBlock(s, 'contest.flan.start'); yield* contest(s, 'flan'); if (!s.flag('laughed')) P(s).flan.mood('grump'); },
   clearstage(s) { const p = P(s); for (const h of Object.values(p.hats)) h.removeFromParent(); if (p.on.who) { const q = p.folk[p.on.who]; q.pose = 'rest'; } p.on = { who: null, wears: null }; p.gull.group.rotation.z = 0; p.place(); },

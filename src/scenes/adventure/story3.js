@@ -234,6 +234,7 @@ pip(sly): It isn't fair to say that somebody keeps a straight face, when they ha
 pip: Two eyes. And then a mouth, completely straight... | To øyne. Og så en munn, helt rett ...
 *loud 0.7
 *wait 0.6
+*cam 0.5 1.2
 pip(gasp): Oh. The floor moved. | Oi. Gulvet rørte seg.
 stan: :) | :)
 mayor(shock): He's SMILING! | Han SMILER!
@@ -306,6 +307,7 @@ granny(stone): Sensible. Go and look for strings. | Fornuftig. Gå og let etter 
 @contest.granny.won
 granny(strain): An important... with a sock... and that NOISE... | En viktig ... med en sokk ... og den LYDEN ...
 granny(strain): Mmmmmmpf... | Mmmmmmpf ...
+*cam 0.9 1.25
 *grannylaugh
 granny(laugh): HAAAA HA HA HA HA! | HAAAA HA HA HA HA!
 mayor(shock): She's LAUGHING! Is that allowed? Who do we ASK? | Hun LER! Er det lov? Hvem SPØR vi?
@@ -314,6 +316,7 @@ mayor(strain): It's just that it's... pff... catching... | Det er bare det at de
 pip(gasp): The floor is getting warm. | Gulvet blir varmt.
 narr: (Fifty years of laughter is a lot to have had standing in the cellar. It took a while.) | (Femti år med latter er mye å ha hatt stående i kjelleren. Det tok litt tid.)
 *wait 1
+*cam off
 granny(glad): Ohh. Oh dear, dearie. That did my knees good. | Åååh. Å, vennen. Det gjorde godt for knærne.
 granny(happy): You've won. The door is yours. Take the candle. I don't need it. | Du har vunnet. Døra er din. Ta lyset. Jeg trenger det ikke.
 *set granny.beaten

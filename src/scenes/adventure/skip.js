@@ -78,3 +78,15 @@ export function skipPuzzle(s, pz) {
     }
   });
 }
+
+// A story could once be saved in the middle of a scene, and go on with something missing. [chapter, thing, when it should be there]
+const LOST = [
+  [2, 'letterA', '!letterA.done'], [2, 'letterB', '!letterB.done'], [2, 'letterC', '!gullon !key.got'], [2, 'coin', 'coin.got !wob.free'], [2, 'key', 'key.got !read.register'],
+  [4, 'candle', '!smell.done'], [4, 'wax', '!sock.stuck'], [5, 'wob', '!mayor.whole'],
+];
+/** Put back what such a save has lost. save: engine.save. */
+export function mendSave(save) {
+  const s = { save, flag: (f) => save.flags[f], has: (i) => save.inventory.includes(i) };
+  for (const [ch, item, when] of LOST) if (save.scene === ch && !s.has(item) && holds(s, when.split(' '))) save.inventory.push(item);
+  if (save.scene === 4) save.flags.ch4 = true;
+}

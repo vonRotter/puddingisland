@@ -12,12 +12,11 @@ import { clay, sugar, jelly, mesh, box, ball, pill, pole, cream, flan, glaze, tu
 const INK = '#3a2038', TONGUE = '#ff7f93', DARK = '#6b1f3d';
 const arc = (c, pts, w = 12) => { c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = INK; c.beginPath(); c.moveTo(pts[0], pts[1]); if (pts.length === 6) c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); else c.bezierCurveTo(...pts.slice(2)); c.stroke(); };
 const open = (c, rx, ry, { y = 64, tongue = 0.5, teeth = 0, flat = 0 } = {}) => {
-  c.save(); c.beginPath();
-  if (flat) { c.moveTo(128 - rx, y - ry * 0.55); c.quadraticCurveTo(128, y - ry * 0.25, 128 + rx, y - ry * 0.55); c.bezierCurveTo(128 + rx, y + ry * 1.1, 128 - rx, y + ry * 1.1, 128 - rx, y - ry * 0.55); } else c.ellipse(128, y, rx, ry, 0, 0, 7);
-  c.closePath(); c.fillStyle = DARK; c.fill(); c.clip();
+  const lips = () => { c.beginPath(); if (flat) { c.moveTo(128 - rx, y - ry * 0.55); c.quadraticCurveTo(128, y - ry * 0.25, 128 + rx, y - ry * 0.55); c.bezierCurveTo(128 + rx, y + ry * 1.1, 128 - rx, y + ry * 1.1, 128 - rx, y - ry * 0.55); } else c.ellipse(128, y, rx, ry, 0, 0, 7); c.closePath(); };
+  c.save(); lips(); c.fillStyle = DARK; c.fill(); c.clip();
   if (tongue) { c.fillStyle = TONGUE; c.beginPath(); c.ellipse(128, y + ry * 0.95, rx * 0.7, ry * tongue, 0, 0, 7); c.fill(); }
   if (teeth) { c.fillStyle = '#fffaf0'; c.fillRect(0, y - ry, 256, ry * teeth); }
-  c.restore(); c.lineWidth = 9; c.strokeStyle = INK; c.stroke();
+  c.restore(); lips(); c.lineWidth = 9; c.strokeStyle = INK; c.stroke();
 };
 /** Mouths on a 256 x 128 picture. */
 const MOUTHS = {
@@ -96,7 +95,7 @@ export class Face {
   }
   update(dt) {
     const n = this.now, m = this.m, k = Math.min(1, dt * 16), to = (key, v) => { n[key] += (v - n[key]) * k; };
-    if ((this.blink -= dt) < 0) { this.blink = 2 + Math.random() * 4; this.shut = 0.13; }
+    if ((this.blink -= dt) < 0) { this.blink = 2 + Math.random() * 4; this.shut = (m.lid ?? 0) < 0 ? 0 : 0.13; } // (the startled do not blink)
     this.shut -= dt;
     to('lid', m.lid ?? 0); to('low', m.low ?? 0); to('px', (m.px ?? 0) + this.look[0]); to('py', (m.py ?? 0) + this.look[1]); to('big', m.big ?? 1); to('small', m.small ?? 1); to('by', m.brow?.[0] ?? 0); to('bt', m.brow?.[1] ?? 0); to('apart', m.apart ?? 0); to('cross', m.cross ?? 0);
     const { r, gap } = this.o, lid = this.shut > 0 ? 1 : n.lid;

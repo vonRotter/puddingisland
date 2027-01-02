@@ -5,7 +5,7 @@ import { say as speak, voiceOn, isSpeaking, stopVoice } from '../../core/voice.j
 import { shakeScale } from '../../core/assist.js';
 import { AdvUI } from './ui.js';
 import { ITEMS, itemIcon } from './items.js';
-import { triedPuzzle } from './skip.js';
+import { triedPuzzle, mendSave } from './skip.js';
 import { U, BREATH, Lens, environment, sky as makeSky, C } from './look.js';
 import { makePip, putSocks, makeWobbles } from './puppet.js';
 import { BLOCKS, TALKS, has, runBlock, runTalk } from './script.js';
@@ -98,7 +98,7 @@ export class AdventureEngine {
     this.walker = null;
     this.script = null;
     this.bubbleCmd = null;
-    this.helpTimer = 0;
+    this.helpTimer = 0; this.rest = 0;
     this.invSel = 0;
     this.holdTime = 0;
     this.pointer = { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
@@ -112,6 +112,8 @@ export class AdventureEngine {
     this.save.acts ||= { face: [], noise: [], hat: [] };
     this.save.sets ||= {};
     this.save.scene ||= 1;
+
+    if (this.hasSave) mendSave(this.save);
 
     this.makePip();
     this.bindMouse();
@@ -166,7 +168,7 @@ export class AdventureEngine {
   loadRoom(id, entry) {
     this.unloadRoom();
     this.ride(null);
-    this.pip.position.y = 0;
+    this.pip.position.y = 0; this.pip.visible = !this.rooms[id].noPip;
     const def = this.rooms[id];
     const group = new THREE.Group();
     this.host.scene.add(group);
@@ -247,7 +249,7 @@ export class AdventureEngine {
     let x = clampX(this.pip.position.x), k = 1, y = 0;
     if (this.fixedShot) { x = this.fixedShot.x; k = this.fixedShot.z; } else if (this.contestOn) {
       const o = this.actors[this.contestActor()]?.puppet?.group.position.x ?? this.pip.position.x;
-      x = (this.pip.position.x + o) / 2; k = c.contestNear ?? c.near ?? 1.75; y = -0.35;
+      x = (this.pip.position.x + o) / 2; k = c.contestNear ?? c.near ?? 1.75; y = c.contestY ?? -0.35;
     } else if (this.mode === 'script' && this.otherSpoke && this.room.def.close !== false) {
       const o = !this.otherSpoke.wide && this.otherSpoke.puppet?.group;
       if (o) { const d = Math.abs(o.position.x - this.pip.position.x); if (d < 5) { x = (this.pip.position.x + o.position.x) / 2; k = Math.min(c.near ?? 1.55, Math.max(1, (c.viewW * 0.62) / (d + 2.2))); y = -0.1; } }
@@ -465,8 +467,13 @@ export class AdventureEngine {
     this.persist();
   }
 
+  /** (In the middle of a scene nothing is written: a story left there goes on from before it, or from the start of the chapter.) */
   persist() {
-    if (this.mode === 'title') return;
+    if (this.mode === 'title' || this.mode === 'script') return;
+    this.checkpoint();
+  }
+
+  checkpoint() {
     this.save.room = this.room.id;
     this.save.pos = [+this.pip.position.x.toFixed(2), +this.pip.position.z.toFixed(2)];
     this.writeSave();
@@ -523,10 +530,11 @@ export class AdventureEngine {
     speak(`${t('adv.chapter', { n })}. ${t(`adv.scene${n}`)}`, 'narrator');
     const ch = this.chapters[n];
     this.loadRoom(ch.room, ch.entry || 'start');
-    this.persist();
+    this.save.intro = n; this.checkpoint(); // (left now: the chapter starts again)
     yield { type: 'card' };
     this.ui.showChapter(null);
     yield* runBlock(this, `chapter${n}`);
+    delete this.save.intro;
   }
 
   // ---------- commands for scripts ----------
@@ -664,8 +672,11 @@ export class AdventureEngine {
     this.ui.setChoices(null);
     this.otherSpoke = null;
     if (this.contestOn) this.endContest();
+    this.fixedShot = null;
+    this.rest = 0.25;
     if (this.mode === 'script') this.mode = 'play';
     this.persist();
+    if (this.helpTimer > 1 && this.mode === 'play') this.ui.showCaption(t(this.helpKey), true); // (it made room for what was said)
   }
 
   startCmd(cmd) {
@@ -753,6 +764,7 @@ export class AdventureEngine {
       this.helpTimer = 0;
       this.ui.showCaption(text);
     } else {
+      if (this.helpTimer > 0) { this.ui.hideCaption(); if (this.helpKey !== 'adv.help') this.helpTimer = 0; }
       const name = typeof actor.name === 'function' ? actor.name(this) : t(actor.name || '');
       this.ui.showBubble(text, { who: actor.kind === 'note' ? '' : name, css: actor.css, kind: actor.kind || 'say' });
       actor.onSay?.(this);
@@ -766,7 +778,7 @@ export class AdventureEngine {
     if (this.bubbleCmd) { this.bubbleCmd.finished = true; this.actors[this.bubbleCmd.who]?.puppet?.say(false); }
     this.bubbleCmd = null;
     this.ui.hideBubble();
-    if (this.helpTimer <= 0) this.ui.hideCaption();
+    if (this.helpTimer <= 0 || this.mode === 'script') this.ui.hideCaption();
     if (!keepVoice && voiceOn()) stopVoice();
   }
 
@@ -890,7 +902,7 @@ export class AdventureEngine {
   showTitle() {
     this.mode = 'title';
     const opts = [];
-    if (this.hasSave) opts.push({ id: 'continue', text: 'adv.continue' });
+    if (this.hasSave) opts.push({ id: 'continue', text: this.rooms[this.save.room].last ? 'adv.last' : 'adv.continue' });
     opts.push({ id: 'new', text: 'adv.new', sub: this.hasSave ? 'adv.newSub' : '' });
     this.title = { options: opts, index: 0 };
     speak(`${t('adv.title')}. ${this.titleSub()}`, 'narrator');
@@ -925,8 +937,9 @@ export class AdventureEngine {
     const choice = c.options[c.index].id;
     if (choice === 'continue') {
       this.mode = 'play';
-      this.hint('adv.loaded', 3);
-      this.persist();
+      if (this.rooms[this.save.room].last) this.run((s) => runBlock(s, 'school.morning'));
+      else if (this.save.intro) this.run((s) => s.chapterCard(this.save.intro));
+      else { this.hint('adv.loaded', 3); this.persist(); }
     } else {
       this.save = freshSave(this.startRoom);
       this.host.scene.remove(this.pip);
@@ -1029,6 +1042,7 @@ export class AdventureEngine {
     this.movePointer(inp, dt);
     this.updateHover();
     const { hs, slot } = this.hover;
+    if ((this.rest -= dt) > 0) return; // (one push too many at the end of a conversation does not start it again)
     if (inp.c) {
       if (this.save.inventory.length) {
         this.mode = 'inv';
@@ -1062,7 +1076,7 @@ export class AdventureEngine {
     this.time += dt;
     const inp = this.readInput();
     if (this.room) this.room.time += dt;
-    if (this.helpTimer > 0) {
+    if (this.helpTimer > 0 && this.mode !== 'script') {
       this.helpTimer -= dt;
       if (this.helpTimer <= 0 && !this.bubbleCmd?.who?.startsWith?.('narr')) this.ui.hideCaption();
     }

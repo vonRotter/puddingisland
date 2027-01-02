@@ -8,6 +8,7 @@ story(`
 = adv.title | Pudding Island | Pudding Øya
 = adv.tag | One parcel. One island. Sign here, please. | Én pakke. Én øy. Signer her, takk.
 = adv.continue | Continue | Fortsett
+= adv.last | The first day of school, again | Første skoledag, en gang til
 = adv.new | New game | Nytt spill
 = adv.newSub | starts over from the beginning | starter helt på nytt
 = adv.titleHint | Stick up/down · [A]: choose | Pinne opp/ned · [A]: velg

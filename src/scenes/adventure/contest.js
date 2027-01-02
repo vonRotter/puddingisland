@@ -56,7 +56,8 @@ export function* contest(s, rival) {
   const last = notes(s, rival).at(-1);
   if (last) for (const k of R.rows) if (lists[k].includes(last[k])) pick[k] = last[k];
   const me = s.actors[R.who];
-  s.face('pip', R.stage ? 0 : undefined);
+  // (Pip turns half towards the camera: the face is the whole point)
+  s.face('pip', R.stage ? 0 : 0.4 * (Math.sign((me?.puppet?.group.position.x ?? 9) - s.pip.position.x) || 1));
   let tries = 0, won = false;
   s.contestOn = rival;
   while (tries < TRIES && !won) {

@@ -162,7 +162,7 @@ doing({
   takecandle: (s) => { P(s).candle.visible = false; s.setFlag('candle.taken'); },
   *drawface(s) { const f = P(s).face; s.shot(1.0, 1.75); for (const k of ['eyes', 'straight']) { yield s.wait(0.5); s.sfx('paper'); f[k].visible = true; } yield s.wait(0.7); f.straight.visible = false; f.smile.visible = true; s.sfx('paper'); },
   *grannyduel(s) {
-    yield s.walk(2.0, 0.45); s.pipChar.turn(1); P(s).granny.turn(-1); P(s).granny.mood('stone');
+    yield s.walk(1.55, 0.3); P(s).granny.turn(-1); P(s).granny.mood('stone');
     yield* runBlock(s, 'contest.granny.start');
     yield* contest(s, 'granny');
     if (!s.flag('granny.beaten')) P(s).granny.turn(-0.5);

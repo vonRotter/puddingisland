@@ -410,6 +410,7 @@ grum(strain): Mmmf. Mmmmmf. MMMMMFFF... | Mmmf. Mmmmmf. MMMMMFFF ...
 grum(laugh): BWAAAA-HA-HA-HA-HA! | BUAAAA-HA-HA-HA-HA!
 @quay.after
 *wait 1.4
+*mood grum gasp
 grum(shock): I laughed. On duty. In uniform. | Jeg lo. I tjenesten. I uniform.
 pip: Did the whole quay just... tip? | Tippet hele brygga akkurat?
 *hush
@@ -417,6 +418,7 @@ pip(gasp): ...The sea has stopped. | ... Havet har stoppet.
 *wait 1.6
 narr: (Nothing moves. The fog waits. Somewhere, far down, something changes its mind.) | (Ingenting rører seg. Tåka venter. Et sted, langt der nede, ombestemmer noe seg.)
 *breathe
+*mood grum worry
 narr: (And the tide goes on. In. Out.) | (Og havet fortsetter. Inn. Ut.)
 grum(whisper): Go. Before anybody asks. And take this with you: do NOT laugh in town. Not with the mayor. Not even at him. | Gå. Før noen spør. Og ta med deg dette: IKKE le i byen. Ikke med borgermesteren. Ikke engang av ham.
 pip(happy): I won't laugh at anybody! | Jeg skal ikke le av noen!

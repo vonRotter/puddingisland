@@ -509,12 +509,13 @@ mayor(worry): We could stay here. On the sandbank. It's... flat. | Vi kunne bli 
 mayor(proud): No. I have always said that this town ought to MOVE FORWARD. | Nei. Jeg har alltid sagt at denne byen må KOMME SEG VIDERE.
 crowd(glad): TO SCHOOL! | TIL SKOLEN!
 *standup
-*room school start
-*play school.start
+*play school.morning
 
 // ---------- school ----------
-@school.start
+@school.morning
+*room class start
 *cam 0 1
+*wait 0.8
 teacher(stern): ...and ONE of you is late. | ... og ÉN av dere er for sen.
 flan(worry): I overslept. | Jeg forsov meg.
 teacher(stern): How long? | Hvor lenge?
@@ -525,7 +526,11 @@ flan(proud): I've EATEN it. | Jeg har SPIST den.
 teacher(stern): And what is that on your head? | Og hva er det du har på hodet?
 *wait 0.8
 flan(proud): That's my town. They're REALLY funny. | Det er byen min. De er KJEMPEMORSOMME.
+*mood flan proud
 crowd(gasp): Oooooh! | Åååååå!
+*room school start
+*cam 0 1
+*wait 0.6
 mayor(important): Good morning, children! I am the MAYOR! | God morgen, barn! Jeg er BORGERMESTEREN!
 *slipagain
 crowd(laugh): HA HA HA HA! | HA HA HA HA!
